@@ -36,7 +36,7 @@ export function renderFxSummary(targetEl, { eurSaleInput, bufferPct, gbpCalc, sa
   `;
 }
 
-export function renderInventoryTable(tbodyEl, summaryEl, enrichedRows, totals) {
+export function renderInventoryTable(tbodyEl, summaryEl, enrichedRows, totals, editingId = null) {
   if (!enrichedRows.length) {
     tbodyEl.innerHTML = `
       <tr>
@@ -47,8 +47,9 @@ export function renderInventoryTable(tbodyEl, summaryEl, enrichedRows, totals) {
     tbodyEl.innerHTML = enrichedRows
       .map((row) => {
         const marginClass = row.profitEur >= 0 ? "pos" : "neg";
+        const isEditing = row.id === editingId;
         return `
-          <tr>
+          <tr class="${isEditing ? "editing-row" : ""}">
             <td><strong>${row.club}</strong></td>
             <td>${row.match}</td>
             <td>${row.section || "-"}</td>
@@ -57,7 +58,8 @@ export function renderInventoryTable(tbodyEl, summaryEl, enrichedRows, totals) {
             <td>${formatMoney(row.sellEur, "EUR")}</td>
             <td class="${marginClass}"><strong>${formatMoney(row.profitEur, "EUR")}</strong> (${row.marginPct.toFixed(1)}%)</td>
             <td><span class="status-pill">${row.status}</span></td>
-            <td>
+            <td class="actions-cell">
+              <button type="button" class="btn-icon" data-edit-id="${row.id}" title="Ticket bearbeiten">✎</button>
               <button type="button" class="btn-icon" data-delete-id="${row.id}" title="Ticket entfernen">✕</button>
             </td>
           </tr>
