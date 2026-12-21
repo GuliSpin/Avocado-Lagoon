@@ -266,3 +266,16 @@ th {
   color: var(--text-soft);
   padding: 1.5rem;
 }
+.actions-cell {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.editing-row {
+  background: rgba(79, 142, 247, 0.08);
+}
+
+#cancel-edit-btn {
+  margin-top: 0.5rem;
+  width: 100%;
+}
