@@ -22,12 +22,22 @@ const sectionInputEl = document.getElementById("tkt-section");
 const buyGbpInputEl = document.getElementById("tkt-buy-gbp");
 const sellEurInputEl = document.getElementById("tkt-sell-eur");
 const statusSelectEl = document.getElementById("tkt-status");
+const submitBtnEl = ticketFormEl.querySelector('button[type="submit"]');
+
+const cancelEditBtn = document.createElement("button");
+cancelEditBtn.type = "button";
+cancelEditBtn.id = "cancel-edit-btn";
+cancelEditBtn.className = "btn-secondary";
+cancelEditBtn.textContent = "Abbrechen";
+cancelEditBtn.style.display = "none";
+submitBtnEl.parentElement.appendChild(cancelEditBtn);
 
 const tbodyEl = document.getElementById("inventory-tbody");
 const summaryBarEl = document.getElementById("inventory-summary");
 const exportCsvBtn = document.getElementById("export-csv-btn");
 
 let tickets = [...config.initialTickets];
+let editingTicketId = null;
 
 clubSelectEl.innerHTML = config.clubs
   .map((c) => `<option value="${c.name}">${c.name}</option>`)
@@ -37,6 +47,33 @@ gbpPriceEl.value = "120";
 eurSaleEl.value = "185";
 fxRateEl.value = String(config.fx.eurToGbp);
 fxBufferEl.value = String(config.fx.bufferPercent);
+
+function setEditMode(ticket) {
+  editingTicketId = ticket.id;
+  clubSelectEl.value = ticket.club;
+  matchInputEl.value = ticket.match;
+  sectionInputEl.value = ticket.section || "";
+  buyGbpInputEl.value = String(ticket.buyGbp);
+  sellEurInputEl.value = String(ticket.sellEur);
+  statusSelectEl.value = ticket.status;
+  submitBtnEl.textContent = "Änderungen speichern";
+  cancelEditBtn.style.display = "inline-block";
+  ticketFormEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  matchInputEl.focus();
+  refreshAll();
+}
+
+function resetFormMode() {
+  editingTicketId = null;
+  matchInputEl.value = "";
+  sectionInputEl.value = "";
+  buyGbpInputEl.value = "";
+  sellEurInputEl.value = "";
+  statusSelectEl.value = statusSelectEl.options[0]?.value || "Geliefert";
+  submitBtnEl.textContent = "Ticket hinzufügen";
+  cancelEditBtn.style.display = "none";
+  refreshAll();
+}
 
 function getCurrentFxSettings() {
   return {
@@ -67,7 +104,7 @@ function refreshAll() {
 
   const enriched = getEnrichedRows();
   const totals = summarizeTickets(enriched);
-  renderInventoryTable(tbodyEl, summaryBarEl, enriched, totals);
+  renderInventoryTable(tbodyEl, summaryBarEl, enriched, totals, editingTicketId);
 }
 
 [gbpPriceEl, eurSaleEl, fxRateEl, fxBufferEl].forEach((input) => {
@@ -82,6 +119,24 @@ ticketFormEl.addEventListener("submit", (e) => {
 
   if (!match || Number.isNaN(buyGbp) || Number.isNaN(sellEur)) return;
 
+  if (editingTicketId) {
+    tickets = tickets.map((t) =>
+      t.id === editingTicketId
+        ? {
+            ...t,
+            club: clubSelectEl.value,
+            match,
+            section: sectionInputEl.value.trim(),
+            buyGbp,
+            sellEur,
+            status: statusSelectEl.value
+          }
+        : t
+    );
+    resetFormMode();
+    return;
+  }
+
   tickets.unshift({
     id: `tkt-${Date.now()}`,
     club: clubSelectEl.value,
@@ -92,19 +147,29 @@ ticketFormEl.addEventListener("submit", (e) => {
     status: statusSelectEl.value
   });
 
-  matchInputEl.value = "";
-  sectionInputEl.value = "";
-  buyGbpInputEl.value = "";
-  sellEurInputEl.value = "";
-  refreshAll();
+  resetFormMode();
 });
 
+cancelEditBtn.addEventListener("click", resetFormMode);
+
 tbodyEl.addEventListener("click", (e) => {
-  const btn = e.target.closest("[data-delete-id]");
-  if (!btn) return;
-  const id = btn.getAttribute("data-delete-id");
+  const editBtn = e.target.closest("[data-edit-id]");
+  if (editBtn) {
+    const id = editBtn.getAttribute("data-edit-id");
+    const target = tickets.find((t) => t.id === id);
+    if (target) setEditMode(target);
+    return;
+  }
+
+  const deleteBtn = e.target.closest("[data-delete-id]");
+  if (!deleteBtn) return;
+  const id = deleteBtn.getAttribute("data-delete-id");
   tickets = tickets.filter((t) => t.id !== id);
-  refreshAll();
+  if (editingTicketId === id) {
+    resetFormMode();
+  } else {
+    refreshAll();
+  }
 });
 
 exportCsvBtn.addEventListener("click", () => {
