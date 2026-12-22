@@ -703,6 +703,12 @@
             </select>
           </div>
 
+          <div>
+            <label for="f-sold-to" class="mb-1 block text-xs font-medium text-slate-300">Verkauft an (Sold to)</label>
+            <input id="f-sold-to" type="text" list="sold-to-datalist" placeholder="z. B. StubHub, Viagogo, Max (WhatsApp)..." class="w-full rounded-xl border border-al-inputBorder bg-al-input px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-al-orange focus:outline-none" />
+            <datalist id="sold-to-datalist"></datalist>
+          </div>
+
           <div class="grid grid-cols-2 gap-3">
             <label class="flex cursor-pointer items-center gap-2 rounded-xl border border-al-inputBorder bg-al-input px-3 py-2 text-xs font-medium text-slate-200 hover:border-slate-500">
               <input id="f-delivered" type="checkbox" class="h-4 w-4 rounded accent-orange-500" />
@@ -740,7 +746,7 @@
           </div>
 
           <div class="flex flex-col gap-2 sm:flex-row sm:items-center">
-            <input id="search-input" type="search" placeholder="Suche Spiel, Block, User, Notiz..." class="w-full rounded-xl border border-al-inputBorder bg-al-input px-3 py-1.5 text-xs text-white placeholder-slate-500 focus:border-al-orange focus:outline-none sm:w-56" />
+            <input id="search-input" type="search" placeholder="Suche Spiel, Block, Käufer, User, Notiz..." class="w-full rounded-xl border border-al-inputBorder bg-al-input px-3 py-1.5 text-xs text-white placeholder-slate-500 focus:border-al-orange focus:outline-none sm:w-56" />
             <select id="sort-select" class="rounded-xl border border-al-inputBorder bg-al-input px-3 py-1.5 text-xs font-medium text-white focus:border-al-orange focus:outline-none">
               <option value="newest">Sort: Neueste zuerst</option>
               <option value="profit-desc">Sort: Höchster Gewinn</option>
@@ -763,7 +769,7 @@
                 <th class="pb-2.5 pr-2 text-right">EK</th>
                 <th class="pb-2.5 pr-2 text-right">VK</th>
                 <th class="pb-2.5 pr-2 text-right">Marge</th>
-                <th class="pb-2.5 pr-2">Status</th>
+                <th class="pb-2.5 pr-2">Status / Sold to</th>
                 <th class="pb-2.5 pr-1.5 text-center">Deliv.</th>
                 <th class="pb-2.5 pr-1.5 text-center">Pay</th>
                 <th class="sticky right-0 bg-al-panel pb-2.5 pl-2 text-right shadow-[-8px_0_12px_-6px_rgba(0,0,0,0.55)]">Aktion</th>
@@ -1188,6 +1194,7 @@
         sellCurrency: 'EUR',
         fxRate: FALLBACK_EUR_TO_GBP,
         status: 'Delivered',
+        soldTo: 'StubHub',
         delivered: true,
         payment: 'Bezahlt',
         note: 'StubHub Order #88412',
@@ -1205,6 +1212,7 @@
         sellCurrency: 'EUR',
         fxRate: FALLBACK_EUR_TO_GBP,
         status: 'Transfer offen',
+        soldTo: 'Max (WhatsApp)',
         delivered: false,
         payment: 'Offen',
         note: 'Kunde per WhatsApp erinnert',
@@ -1222,6 +1230,7 @@
         sellCurrency: 'EUR',
         fxRate: FALLBACK_EUR_TO_GBP,
         status: 'Gelistet',
+        soldTo: '',
         delivered: false,
         payment: 'Offen',
         note: 'Viagogo & Ticombo live',
@@ -1289,6 +1298,7 @@
         sellCurrency: t.sellCurrency === 'GBP' ? 'GBP' : 'EUR',
         fxRate: Number(t.fxRate) > 0 ? Number(t.fxRate) : fxSettings.rate,
         status: st,
+        soldTo: String(t.soldTo || '').trim(),
         delivered: Boolean(t.delivered) || st === 'Delivered',
         payment: t.payment === 'Bezahlt' ? 'Bezahlt' : 'Offen',
         note: t.note || '',
@@ -2205,6 +2215,15 @@
       else if (activeUserFilter !== 'Alle' && users.includes(activeUserFilter)) formSel.value = activeUserFilter;
     }
 
+    function updateSoldToDatalist() {
+      const listEl = document.getElementById('sold-to-datalist');
+      if (!listEl) return;
+      const defaults = ['StubHub', 'Viagogo', 'Ticombo', 'LiveFootballTickets', 'Privat / WhatsApp'];
+      const used = tickets.map((t) => (t.soldTo || '').trim()).filter(Boolean);
+      const unique = Array.from(new Set([...used, ...defaults]));
+      listEl.innerHTML = unique.map((item) => `<option value="${escapeHtml(item)}"></option>`).join('');
+    }
+
     function renderKpis() {
       const scoped = getScopedTickets().map(enrichTicket);
       let totalBuy = 0;
@@ -2276,7 +2295,7 @@
         .filter((t) => {
           if (activeStatusFilter !== 'Alle' && t.status !== activeStatusFilter) return false;
           if (!query) return true;
-          const hay = `${t.profile} ${t.club} ${t.section} ${t.user} ${t.note} ${t.status}`.toLowerCase();
+          const hay = `${t.profile} ${t.club} ${t.section} ${t.user} ${t.soldTo || ''} ${t.note} ${t.status}`.toLowerCase();
           return hay.includes(query);
         })
         .map(enrichTicket);
@@ -2346,9 +2365,20 @@
               ${marginHtml}
             </td>
             <td class="py-2.5 pr-2">
-              <select data-status-id="${escapeHtml(t.id)}" class="rounded-lg border px-2 py-1 text-[11px] font-semibold focus:outline-none cursor-pointer ${getStatusClasses(t.status)}">
-                ${STATUSES.map((st) => `<option value="${escapeHtml(st)}" class="bg-al-panel text-white" ${t.status === st ? 'selected' : ''}>${escapeHtml(st)}</option>`).join('')}
-              </select>
+              <div class="flex min-w-[126px] flex-col gap-1">
+                <select data-status-id="${escapeHtml(t.id)}" class="w-full rounded-lg border px-2 py-1 text-[11px] font-semibold focus:outline-none cursor-pointer ${getStatusClasses(t.status)}">
+                  ${STATUSES.map((st) => `<option value="${escapeHtml(st)}" class="bg-al-panel text-white" ${t.status === st ? 'selected' : ''}>${escapeHtml(st)}</option>`).join('')}
+                </select>
+                <input
+                  type="text"
+                  list="sold-to-datalist"
+                  data-soldto-id="${escapeHtml(t.id)}"
+                  value="${escapeHtml(t.soldTo || '')}"
+                  placeholder="Sold to..."
+                  title="An wen verkauft? (Enter oder Klick raus speichert)"
+                  class="w-full rounded-md border border-al-inputBorder/80 bg-al-input/80 px-2 py-0.5 text-[10px] font-medium text-slate-200 placeholder-slate-500 transition focus:border-al-orange focus:bg-al-input focus:outline-none"
+                />
+              </div>
             </td>
             <td class="py-2.5 pr-1.5 text-center">
               <button type="button" data-toggle-delivered="${escapeHtml(t.id)}" class="rounded-lg border px-2 py-1 text-[11px] font-bold transition ${isDeliv ? 'border-emerald-500/40 bg-emerald-500/15 text-al-ok' : 'border-al-border bg-al-input text-slate-400 hover:border-slate-500 hover:text-white'}" title="Delivered umschalten">
@@ -2409,6 +2439,7 @@
       updateSoundButtonUi();
       renderProfileSelects();
       renderUserSelects();
+      updateSoldToDatalist();
       renderKpis();
       renderFilterPills();
       renderTable();
@@ -2471,6 +2502,7 @@
       document.getElementById('f-sell').value = ticket.sellAmount ?? '';
       document.getElementById('f-sell-cur').value = ticket.sellCurrency || 'EUR';
       document.getElementById('f-status').value = ticket.status || 'Gelistet';
+      document.getElementById('f-sold-to').value = ticket.soldTo || '';
       document.getElementById('f-delivered').checked = Boolean(ticket.delivered) || ticket.status === 'Delivered';
       document.getElementById('f-payment').checked = ticket.payment === 'Bezahlt';
       document.getElementById('f-note').value = ticket.note || '';
@@ -2823,6 +2855,7 @@
         sellCurrency: document.getElementById('f-sell-cur').value,
         fxRate: ticketRate,
         status: statusVal,
+        soldTo: document.getElementById('f-sold-to').value.trim(),
         delivered: deliveredVal,
         payment: paymentVal,
         note: document.getElementById('f-note').value.trim()
@@ -2858,6 +2891,24 @@
     document.getElementById('cancel-edit-btn').addEventListener('click', resetForm);
 
     document.getElementById('inventory-tbody').addEventListener('change', async (e) => {
+      const soldToInput = e.target.closest('[data-soldto-id]');
+      if (soldToInput) {
+        const id = soldToInput.getAttribute('data-soldto-id');
+        const nextSoldTo = soldToInput.value.trim();
+        let updated = null;
+        tickets = tickets.map((t) => {
+          if (t.id !== id) return t;
+          updated = { ...t, soldTo: nextSoldTo };
+          return updated;
+        });
+        if (updated) {
+          await persistTicket(updated);
+          updateSoldToDatalist();
+          showToast(nextSoldTo ? `Verkauft an "${nextSoldTo}" gespeichert` : 'Käufer entfernt');
+        }
+        return;
+      }
+
       const sel = e.target.closest('[data-status-id]');
       if (!sel) return;
       const id = sel.getAttribute('data-status-id');
@@ -3016,7 +3067,7 @@
         'Spiel-Profil', 'Verein', 'User', 'Block', 'Datum', 'Kurs (1 EUR = GBP)',
         'Einkauf Original', 'Einkauf Währung', 'Einkauf inkl. Puffer (EUR)',
         'Verkauf Original', 'Verkauf Währung', 'Verkauf aktiv (EUR)',
-        'Marge (EUR)', 'Marge (%)', 'Status', 'Delivered', 'Payment', 'Notiz'
+        'Marge (EUR)', 'Marge (%)', 'Status', 'Verkauft an', 'Delivered', 'Payment', 'Notiz'
       ];
       const lines = [headers.join(';')];
       enriched.forEach((row) => {
@@ -3025,7 +3076,7 @@
           row.buyAmount.toFixed(2), row.buyCurrency, row.buyBufferedEur.toFixed(2),
           row.sellAmount.toFixed(2), row.sellCurrency, row.effectiveSellEur.toFixed(2),
           row.profitEur.toFixed(2), row.marginPct.toFixed(1),
-          row.status, row.delivered ? 'Ja' : 'Nein', row.payment, row.note
+          row.status, row.soldTo || '', row.delivered ? 'Ja' : 'Nein', row.payment, row.note
         ].map(escapeCsvCell).join(';'));
       });
       const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
