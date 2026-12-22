@@ -120,4 +120,189 @@ async function loadCalculatorRate(dateStr, forceRefresh = false) {
   }
 
   // Aktualisiere den Ticket-Kurs, falls gleiches Datum
-  if (dateInputEl.value === dateStr
+  if (dateInputEl.value === dateStr) {
+    activeTicketFxRate = res.rate;
+    ticketFxHintEl.textContent = `Tageskurs für ${formatDateShort(res.date)}: 1 € = £${res.rate.toFixed(4)}`;
+  }
+
+  refreshAll();
+}
+
+async function loadTicketDateRate(dateStr) {
+  ticketFxHintEl.textContent = "Lade Tageskurs...";
+  const res = await fetchDailyEurToGbp(dateStr, config.fx.fallbackEurToGbp);
+  activeTicketFxRate = res.rate;
+  ticketFxHintEl.textContent = `Tageskurs für ${formatDateShort(res.date)}: 1 € = £${res.rate.toFixed(4)}`;
+}
+
+function getCurrentCalcSettings() {
+  return {
+    rate: parseFloat(fxRateEl.value) || config.fx.fallbackEurToGbp,
+    bufferPct: parseFloat(fxBufferEl.value) || 0
+  };
+}
+
+function getEnrichedRows() {
+  const { rate, bufferPct } = getCurrentCalcSettings();
+  return tickets.map((t) => enrichTicket(t, rate, bufferPct));
+}
+
+function refreshAll() {
+  const { rate, bufferPct } = getCurrentCalcSettings();
+  const buyAmount = parseFloat(calcBuyPriceEl.value) || 0;
+  const buyCurrency = calcBuyCurrencyEl.value;
+  const sellAmount = parseFloat(calcSellPriceEl.value) || 0;
+  const sellCurrency = calcSellCurrencyEl.value;
+
+  const buyCalc = toEur(buyAmount, buyCurrency, rate, bufferPct);
+  const sellCalc = toEur(sellAmount, sellCurrency, rate, 0);
+  const buyInGbp = toGbp(buyAmount, buyCurrency, rate);
+  const sellInGbp = toGbp(sellAmount, sellCurrency, rate);
+
+  renderFxSummary(fxOutputEl, {
+    buyAmount,
+    buyCurrency,
+    sellAmount,
+    sellCurrency,
+    bufferPct,
+    buyCalc,
+    sellCalc,
+    sellInGbp,
+    buyInGbp,
+    rate,
+    rateDate: calcFxDateEl.value || todayIso
+  });
+
+  const enriched = getEnrichedRows();
+  const totals = summarizeTickets(enriched);
+  renderInventoryTable(tbodyEl, summaryBarEl, enriched, totals, editingTicketId);
+}
+
+// Verein-Suche & automatische 3-Buchstaben-Logo-Erkennung
+function renderClubSuggestions(list) {
+  if (!list.length) {
+    clubSuggestionsEl.innerHTML = `<div class="club-suggestion-empty">Kein Treffer – du kannst den Vereinsnamen frei eintragen.</div>`;
+    clubSuggestionsEl.hidden = false;
+    return;
+  }
+
+  clubSuggestionsEl.innerHTML = list
+    .map(
+      (club, idx) => `
+        <button type="button" class="club-suggestion-item${idx === 0 ? " active" : ""}" data-club-name="${club.name.replace(/"/g, "&quot;")}" data-club-logo="${club.logo || ""}">
+          ${renderClubBadgeHtml(club.name, club.logo)}
+          <span>${club.name}</span>
+          <span class="club-suggestion-meta">${club.league || ""}</span>
+        </button>
+      `
+    )
+    .join("");
+  clubSuggestionsEl.hidden = false;
+}
+
+clubInputEl.addEventListener("input", () => {
+  const val = clubInputEl.value.trim();
+
+  // Sofortige 3-Buchstaben-Erkennung für die Logo-Vorschau
+  const instantMatch = resolveClubByPrefix(val);
+  if (instantMatch) {
+    selectedClubLogo = instantMatch.logo || "";
+    updateClubPreview(instantMatch.name, selectedClubLogo);
+  } else {
+    selectedClubLogo = "";
+    updateClubPreview(val, "");
+  }
+
+  clearTimeout(clubSearchTimer);
+  if (!val) {
+    clubSuggestionsEl.hidden = true;
+    return;
+  }
+
+  clubSearchTimer = setTimeout(async () => {
+    const results = await searchClubsWorldwide(val);
+    if (document.activeElement === clubInputEl) {
+      renderClubSuggestions(results);
+      if (!selectedClubLogo && results.length > 0 && val.length >= 3) {
+        selectedClubLogo = results[0].logo || "";
+        updateClubPreview(results[0].name, selectedClubLogo);
+      }
+    }
+  }, 180);
+});
+
+clubInputEl.addEventListener("focus", async () => {
+  const results = await searchClubsWorldwide(clubInputEl.value.trim());
+  renderClubSuggestions(results);
+});
+
+clubSuggestionsEl.addEventListener("mousedown", (e) => {
+  const item = e.target.closest(".club-suggestion-item");
+  if (!item) return;
+  e.preventDefault();
+  const name = item.getAttribute("data-club-name") || "";
+  const logo = item.getAttribute("data-club-logo") || "";
+  clubInputEl.value = name;
+  selectedClubLogo = logo;
+  updateClubPreview(name, logo);
+  clubSuggestionsEl.hidden = true;
+});
+
+document.addEventListener("click", (e) => {
+  if (!e.target.closest(".club-input-wrap")) {
+    clubSuggestionsEl.hidden = true;
+  }
+});
+
+// Edit-Modus für bestehende Zeilen
+function setEditMode(ticket) {
+  editingTicketId = ticket.id;
+  clubInputEl.value = ticket.club;
+  selectedClubLogo = ticket.clubLogo || "";
+  updateClubPreview(ticket.club, selectedClubLogo);
+
+  matchInputEl.value = ticket.match;
+  sectionInputEl.value = ticket.section || "";
+  dateInputEl.value = ticket.date || todayIso;
+  buyAmountInputEl.value = String(ticket.buyAmount);
+  buyCurrencySelectEl.value = ticket.buyCurrency || "GBP";
+  sellAmountInputEl.value = String(ticket.sellAmount);
+  sellCurrencySelectEl.value = ticket.sellCurrency || "EUR";
+  statusSelectEl.value = ticket.status;
+  activeTicketFxRate = ticket.fxRate || config.fx.fallbackEurToGbp;
+  ticketFxHintEl.textContent = `Gespeicherter Tageskurs (${formatDateShort(dateInputEl.value)}): 1 € = £${activeTicketFxRate.toFixed(4)}`;
+
+  formHeadingEl.innerHTML = `<span class="section-dot"></span>Ticket bearbeiten`;
+  submitBtnEl.textContent = "Änderungen speichern";
+  cancelEditBtn.hidden = false;
+  ticketFormEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  matchInputEl.focus();
+  refreshAll();
+}
+
+function resetFormMode() {
+  editingTicketId = null;
+  clubInputEl.value = "";
+  selectedClubLogo = "";
+  updateClubPreview("", "");
+  matchInputEl.value = "";
+  sectionInputEl.value = "";
+  dateInputEl.value = todayIso;
+  buyAmountInputEl.value = "";
+  sellAmountInputEl.value = "";
+  statusSelectEl.value = "Gelistet";
+  formHeadingEl.innerHTML = `<span class="section-dot"></span>Neues Ticket ins Inventar`;
+  submitBtnEl.textContent = "Ticket listen";
+  cancelEditBtn.hidden = true;
+  loadTicketDateRate(todayIso);
+  refreshAll();
+}
+
+// Event-Listener für Kalkulator & Tageskurs
+[calcBuyPriceEl, calcBuyCurrencyEl, calcSellPriceEl, calcSellCurrencyEl, fxRateEl, fxBufferEl].forEach((el) => {
+  el.addEventListener("input", refreshAll);
+  el.addEventListener("change", refreshAll);
+});
+
+calcFxDateEl.addEventListener("change", () => {
+  loadCalculatorRate(calcFxDateEl.
