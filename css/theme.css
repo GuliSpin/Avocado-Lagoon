@@ -1,0 +1,873 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+:root {
+  --bg: #0b0e14;
+  --panel: #121722;
+  --panel-elev: #171e2c;
+  --panel-border: #232c3d;
+  --input-bg: #0d1119;
+  --input-border: #2a3447;
+  --text: #eef2f8;
+  --text-soft: #94a3b8;
+  --orange: #f97316;
+  --orange-soft: #fb923c;
+  --orange-glow: rgba(249, 115, 22, 0.22);
+  --orange-border: rgba(249, 115, 22, 0.42);
+  --accent-ok: #4ade80;
+  --accent-neg: #f87171;
+  --accent-sky: #38bdf8;
+  --radius: 14px;
+}
+
+/* Entfernt die kleinen Hoch/Runter-Pfeile (Spinner) bei allen Zahlenfeldern */
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+body {
+  margin: 0;
+  background:
+    radial-gradient(900px 420px at 85% -10%, rgba(249, 115, 22, 0.08), transparent 60%),
+    radial-gradient(700px 360px at 10% -15%, rgba(251, 146, 60, 0.05), transparent 60%),
+    var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+  line-height: 1.5;
+  min-height: 100vh;
+}
+
+.top-accent-bar {
+  height: 3px;
+  background: linear-gradient(90deg, transparent 0%, var(--orange) 30%, var(--orange-soft) 70%, transparent 100%);
+  opacity: 0.9;
+}
+
+.wrap {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 1.75rem 1.25rem 4rem;
+}
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding-bottom: 1.25rem;
+  margin-bottom: 1.5rem;
+  border-bottom: 1px solid var(--panel-border);
+}
+
+.brand-block {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.brand-badge {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-size: 1rem;
+  letter-spacing: -0.02em;
+  color: #fff;
+  background: linear-gradient(135deg, var(--orange), #c2410c);
+  box-shadow: 0 6px 20px rgba(249, 115, 22, 0.28);
+}
+
+.topbar h1 {
+  margin: 0;
+  font-size: 1.6rem;
+  letter-spacing: -0.02em;
+}
+
+.accent-text {
+  color: var(--orange-soft);
+}
+
+.topbar p {
+  margin: 0.15rem 0 0;
+  color: var(--text-soft);
+  font-size: 0.9rem;
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.fx-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.48rem 0.85rem;
+  border-radius: 999px;
+  background: rgba(249, 115, 22, 0.09);
+  border: 1px solid var(--orange-border);
+  color: #fed7aa;
+  font-size: 0.82rem;
+  font-weight: 500;
+}
+
+.fx-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--orange-soft);
+  box-shadow: 0 0 8px var(--orange);
+}
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+  border-top: 2px solid rgba(249, 115, 22, 0.35);
+  border-radius: var(--radius);
+  padding: 1.3rem 1.4rem;
+  margin-bottom: 1.3rem;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.24);
+}
+
+.panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1rem;
+}
+
+.panel h2 {
+  margin: 0;
+  font-size: 1.06rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.section-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 3px;
+  background: var(--orange);
+  box-shadow: 0 0 10px var(--orange-glow);
+  flex-shrink: 0;
+}
+
+.muted-hint {
+  font-size: 0.8rem;
+  color: var(--text-soft);
+}
+
+.calc-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: stretch;
+}
+
+.form-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+
+.field-span-2 {
+  grid-column: span 2;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-size: 0.81rem;
+  color: var(--text-soft);
+}
+
+input,
+select {
+  width: 100%;
+  background: var(--input-bg);
+  color: var(--text);
+  border: 1px solid var(--input-border);
+  border-radius: 9px;
+  padding: 0.58rem 0.72rem;
+  font-size: 0.9rem;
+  font-family: inherit;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+input[type="date"] {
+  color-scheme: dark;
+}
+
+input:focus,
+select:focus {
+  border-color: var(--orange);
+  box-shadow: 0 0 0 3px var(--orange-glow);
+}
+
+/* Kombiniertes Preis- und Währungsfeld */
+.money-input-group {
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+}
+
+.money-input-group input {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+  border-right: none;
+  flex: 1;
+  min-width: 0;
+}
+
+.money-input-group input:focus {
+  position: relative;
+  z-index: 2;
+}
+
+.currency-select {
+  width: auto;
+  min-width: 82px;
+  flex-shrink: 0;
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+  background: #171e2b;
+  color: #fed7aa;
+  border-color: var(--input-border);
+  font-weight: 600;
+  font-size: 0.82rem;
+  padding: 0.52rem 0.5rem;
+  cursor: pointer;
+}
+
+.currency-select:focus {
+  position: relative;
+  z-index: 2;
+}
+
+.unit-addon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 0.75rem;
+  background: #171e2b;
+  border: 1px solid var(--input-border);
+  border-left: none;
+  border-top-right-radius: 9px;
+  border-bottom-right-radius: 9px;
+  color: var(--text-soft);
+  font-size: 0.82rem;
+  white-space: nowrap;
+}
+
+.unit-addon-wide {
+  padding: 0 0.85rem;
+  color: #fed7aa;
+}
+
+.result-box {
+  background: linear-gradient(180deg, #0e131d, #0b0f17);
+  border: 1px solid var(--panel-border);
+  border-left: 3px solid var(--orange);
+  border-radius: 11px;
+  padding: 1rem 1.15rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.62rem;
+  font-size: 0.9rem;
+}
+
+.result-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  color: var(--text-soft);
+}
+
+.result-line strong {
+  color: var(--text);
+}
+
+.result-divider {
+  height: 1px;
+  background: var(--panel-border);
+  margin: 0.15rem 0;
+}
+
+.result-highlight {
+  font-size: 1.02rem;
+}
+
+/* Ticket-Formular */
+.ticket-form {
+  display: grid;
+  grid-template-columns: 1.35fr 1.1fr 1fr 0.95fr 1.15fr 1.15fr 0.95fr;
+  gap: 0.8rem;
+  align-items: end;
+}
+
+.form-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+  margin-top: 0.15rem;
+}
+
+/* Verein Autocomplete + Logo-Vorschau */
+.club-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.club-logo-preview {
+  position: absolute;
+  left: 9px;
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.club-input-wrap input {
+  padding-left: 2.35rem;
+}
+
+.club-crest-img {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.45));
+}
+
+.club-crest-fallback {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: #fff;
+  background: #273145;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  letter-spacing: -0.03em;
+}
+
+.club-suggestions {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  min-width: 240px;
+  max-height: 270px;
+  overflow-y: auto;
+  background: #141b28;
+  border: 1px solid var(--orange-border);
+  border-radius: 10px;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.55);
+  z-index: 50;
+  padding: 0.3rem;
+}
+
+.club-suggestion-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.5rem 0.6rem;
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+  border-radius: 7px;
+  font-size: 0.86rem;
+}
+
+.club-suggestion-item:hover,
+.club-suggestion-item.active {
+  background: rgba(249, 115, 22, 0.16);
+}
+
+.club-suggestion-meta {
+  margin-left: auto;
+  font-size: 0.72rem;
+  color: var(--text-soft);
+  white-space: nowrap;
+}
+
+.club-suggestion-empty {
+  padding: 0.6rem 0.7rem;
+  font-size: 0.8rem;
+  color: var(--text-soft);
+}
+
+/* Buttons */
+button {
+  font: inherit;
+  cursor: pointer;
+  border-radius: 9px;
+  border: none;
+  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--orange), #ea580c);
+  color: #fff;
+  font-weight: 600;
+  padding: 0.62rem 1.3rem;
+  box-shadow: 0 6px 18px rgba(249, 115, 22, 0.28);
+}
+
+.btn-primary:hover {
+  background: linear-gradient(135deg, var(--orange-soft), var(--orange));
+}
+
+.btn-primary:active {
+  transform: translateY(1px);
+}
+
+.btn-secondary {
+  background: #1b2232;
+  color: var(--text);
+  border: 1px solid var(--input-border);
+  font-weight: 500;
+  padding: 0.56rem 1.05rem;
+}
+
+.btn-secondary:hover {
+  background: #232d41;
+  border-color: var(--orange-border);
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--orange-soft);
+  border: 1px solid rgba(249, 115, 22, 0.25);
+  font-size: 0.8rem;
+  font-weight: 500;
+  padding: 0.36rem 0.75rem;
+}
+
+.btn-ghost:hover {
+  background: rgba(249, 115, 22, 0.12);
+  border-color: var(--orange);
+}
+
+.btn-icon {
+  background: transparent;
+  color: var(--text-soft);
+  border: 1px solid var(--input-border);
+  padding: 0.3rem 0.54rem;
+  font-size: 0.85rem;
+  border-radius: 7px;
+}
+
+.btn-icon:hover {
+  color: var(--orange-soft);
+  border-color: var(--orange);
+}
+
+.btn-icon.delete:hover {
+  color: var(--accent-neg);
+  border-color: var(--accent-neg);
+}
+
+/* Inventar-Tabelle */
+.summary-bar {
+  display: flex;
+  gap: 1.15rem;
+  flex-wrap: wrap;
+  font-size: 0.88rem;
+  color: var(--text-soft);
+}
+
+.summary-bar strong {
+  color: var(--text);
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.87rem;
+  min-width: 960px;
+}
+
+th,
+td {
+  text-align: left;
+  padding: 0.74rem 0.62rem;
+  border-bottom: 1px solid var(--panel-border);
+  vertical-align: middle;
+}
+
+th {
+  color: var(--text-soft);
+  font-weight: 500;
+  font-size: 0.78rem;
+  letter-spacing: 0.01em;
+}
+
+.club-cell {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  white-space: nowrap;
+}
+
+.sub-val {
+  display: block;
+  font-size: 0.74rem;
+  color: var(--text-soft);
+}
+
+/* Farblich klar getrennte Status-Pills */
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+  padding: 0.25rem 0.68rem;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  white-space: nowrap;
+  border: 1px solid transparent;
+}
+
+.status-pill::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.status-gelistet {
+  background: rgba(249, 115, 22, 0.15);
+  color: #fb923c;
+  border-color: rgba(249, 115, 22, 0.38);
+}
+
+.status-transfer {
+  background: rgba(56, 189, 248, 0.15);
+  color: #38bdf8;
+  border-color: rgba(56, 189, 248, 0.38);
+}
+
+.status-delivered {
+  background: rgba(74, 222, 128, 0.15);
+  color: #4ade80;
+  border-color: rgba(74, 222, 128, 0.38);
+}
+
+.status-collected {
+  background: rgba(248, 113, 113, 0.16);
+  color: #f87171;
+  border-color: rgba(248, 113, 113, 0.42);
+}
+
+.actions-cell {
+  display: flex;
+  gap: 0.38rem;
+  white-space: nowrap;
+}
+
+.editing-row {
+  background: rgba(249, 115, 22, 0.12);
+}
+
+.pos {
+  color: var(--accent-ok);
+}
+
+.neg {
+  color: var(--accent-neg);
+}
+
+.empty-row {
+  text-align: center;
+  color: var(--text-soft);
+  padding: 1.75rem;
+}
+
+/* =========================================================
+   ANIMATIONS-STAGE (Book of Ra, Grüne Zahl, Speed GIF Ban)
+   ========================================================= */
+.fx-stage {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+}
+
+.fx-card {
+  pointer-events: auto;
+  position: relative;
+  border-radius: 18px;
+  padding: 1.4rem 1.8rem;
+  text-align: center;
+  max-width: 380px;
+  width: 100%;
+  cursor: pointer;
+  overflow: hidden;
+  animation: fxCardIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.fx-card.fx-leaving {
+  animation: fxCardOut 0.35s ease forwards;
+}
+
+/* Book of Ra Listing-Theme */
+.fx-book-of-ra {
+  background: radial-gradient(circle at 50% 25%, #3d2409 0%, #1a1107 62%, #0e0a06 100%);
+  border: 2px solid #f59e0b;
+  box-shadow:
+    0 0 0 1px rgba(251, 191, 36, 0.35) inset,
+    0 0 42px rgba(245, 158, 11, 0.55),
+    0 20px 50px rgba(0, 0, 0, 0.75);
+}
+
+.fx-ra-rays {
+  position: absolute;
+  inset: -60%;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg 18deg,
+    rgba(251, 191, 36, 0.16) 18deg 32deg,
+    transparent 32deg 60deg,
+    rgba(249, 115, 22, 0.14) 60deg 74deg,
+    transparent 74deg 120deg,
+    rgba(251, 191, 36, 0.16) 120deg 136deg,
+    transparent 136deg 180deg,
+    rgba(249, 115, 22, 0.14) 180deg 196deg,
+    transparent 196deg 240deg,
+    rgba(251, 191, 36, 0.16) 240deg 256deg,
+    transparent 256deg 300deg,
+    rgba(249, 115, 22, 0.14) 300deg 316deg,
+    transparent 316deg 360deg
+  );
+  animation: raRaysSpin 9s linear infinite;
+  pointer-events: none;
+}
+
+.fx-ra-content {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.fx-ra-book {
+  width: 78px;
+  height: 78px;
+  animation: raBookFlip 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  filter: drop-shadow(0 0 16px rgba(251, 191, 36, 0.85));
+}
+
+.fx-ra-title {
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #fcd34d;
+  text-shadow: 0 0 10px rgba(245, 158, 11, 0.8);
+}
+
+.fx-ra-reel {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0.75rem;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.48);
+  border: 1px solid rgba(251, 191, 36, 0.45);
+  font-weight: 700;
+  color: #fef3c7;
+  animation: raReelDrop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+/* Grüne Zahl (Gelistet, Transfer offen, Delivered) */
+.fx-positive-card {
+  background: radial-gradient(circle at 50% 20%, rgba(20, 83, 45, 0.92), rgba(11, 17, 24, 0.96));
+  border: 2px solid rgba(74, 222, 128, 0.65);
+  box-shadow: 0 0 38px rgba(74, 222, 128, 0.35), 0 18px 44px rgba(0, 0, 0, 0.72);
+}
+
+.fx-number-green {
+  font-size: 2.05rem;
+  font-weight: 800;
+  color: #4ade80;
+  text-shadow: 0 0 18px rgba(74, 222, 128, 0.75);
+  letter-spacing: -0.02em;
+  animation: fxNumberPop 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.fx-sub-label {
+  font-size: 0.85rem;
+  color: #cbd5e1;
+  font-weight: 500;
+}
+
+/* Collected / Ban + Speed GIF Theme */
+.fx-ban-card {
+  background: radial-gradient(circle at 50% 20%, rgba(127, 29, 29, 0.94), rgba(15, 12, 16, 0.97));
+  border: 2px solid #ef4444;
+  box-shadow: 0 0 42px rgba(239, 68, 68, 0.5), 0 20px 50px rgba(0, 0, 0, 0.8);
+  animation: fxBanShake 0.55s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+.fx-ban-badge {
+  display: inline-block;
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #fecaca;
+  background: rgba(239, 68, 68, 0.28);
+  border: 1px solid rgba(248, 113, 113, 0.5);
+  padding: 0.22rem 0.65rem;
+  border-radius: 999px;
+  margin-bottom: 0.5rem;
+}
+
+.fx-speed-gif {
+  width: 210px;
+  height: 155px;
+  object-fit: cover;
+  border-radius: 12px;
+  border: 2px solid rgba(248, 113, 113, 0.55);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+  margin: 0.35rem auto 0.55rem;
+  display: block;
+}
+
+.fx-number-red {
+  font-size: 2.05rem;
+  font-weight: 800;
+  color: #f87171;
+  text-shadow: 0 0 18px rgba(239, 68, 68, 0.8);
+  letter-spacing: -0.02em;
+  animation: fxNumberDrop 0.65s ease forwards;
+}
+
+/* Gold-Partikel für Book of Ra */
+.fx-spark {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #fde047;
+  box-shadow: 0 0 8px #f59e0b;
+  pointer-events: none;
+  animation: sparkFly 1.15s ease-out forwards;
+}
+
+@keyframes fxCardIn {
+  0% { opacity: 0; transform: scale(0.84) translateY(18px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+@keyframes fxCardOut {
+  0% { opacity: 1; transform: scale(1) translateY(0); }
+  100% { opacity: 0; transform: scale(0.92) translateY(-16px); }
+}
+
+@keyframes raRaysSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes raBookFlip {
+  0% { transform: perspective(500px) rotateY(-120deg) scale(0.5); opacity: 0; }
+  60% { transform: perspective(500px) rotateY(18deg) scale(1.12); opacity: 1; }
+  100% { transform: perspective(500px) rotateY(0deg) scale(1); opacity: 1; }
+}
+
+@keyframes raReelDrop {
+  0% { transform: translateY(-22px) scale(0.9); opacity: 0; }
+  100% { transform: translateY(0) scale(1); opacity: 1; }
+}
+
+@keyframes fxNumberPop {
+  0% { transform: translateY(18px) scale(0.72); opacity: 0; }
+  55% { transform: translateY(-4px) scale(1.1); opacity: 1; }
+  100% { transform: translateY(0) scale(1); opacity: 1; }
+}
+
+@keyframes fxNumberDrop {
+  0% { transform: translateY(-12px) scale(1.15); opacity: 0; }
+  100% { transform: translateY(0) scale(1); opacity: 1; }
+}
+
+@keyframes fxBanShake {
+  0% { opacity: 0; transform: scale(0.88); }
+  20% { opacity: 1; transform: translateX(-8px) rotate(-1deg); }
+  38% { transform: translateX(7px) rotate(1deg); }
+  56% { transform: translateX(-5px) rotate(-0.5deg); }
+  74% { transform: translateX(4px); }
+  100% { opacity: 1; transform: translateX(0) rotate(0); }
+}
+
+@keyframes sparkFly {
+  0% { opacity: 1; transform: translate(0, 0) scale(1); }
+  100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0.2); }
+}
+
+@media (max-width: 1080px) {
+  .calc-split {
+    grid-template-columns: 1fr;
+  }
+
+  .ticket-form {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 680px) {
+  .form-grid-2 {
+    grid-template-columns: 1fr;
+  }
+
+  .field-span-2 {
+    grid-column: span 1;
+  }
+
+  .ticket-form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
