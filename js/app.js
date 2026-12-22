@@ -305,4 +305,154 @@ function resetFormMode() {
 });
 
 calcFxDateEl.addEventListener("change", () => {
-  loadCalculatorRate(calcFxDateEl.
+  loadCalculatorRate(calcFxDateEl.value || todayIso);
+});
+
+refreshFxBtn.addEventListener("click", () => {
+  loadCalculatorRate(calcFxDateEl.value || todayIso, true);
+});
+
+dateInputEl.addEventListener("change", () => {
+  loadTicketDateRate(dateInputEl.value || todayIso);
+});
+
+// Formular absenden (Neu anlegen oder Zeile bearbeiten + passende Animation)
+ticketFormEl.addEventListener("submit", async (e) => {
+  e.preventDefault();
+
+  let clubName = clubInputEl.value.trim();
+  const match = matchInputEl.value.trim();
+  const buyAmount = parseFloat(buyAmountInputEl.value);
+  const sellAmount = parseFloat(sellAmountInputEl.value);
+
+  if (!clubName || !match || Number.isNaN(buyAmount) || Number.isNaN(sellAmount)) return;
+
+  // Falls User nur 3 Buchstaben wie "Ars" eingetippt hat -> automatisch Verein & Logo auflösen
+  let clubLogo = selectedClubLogo;
+  if (!clubLogo || clubName.length <= 4) {
+    const resolved = resolveClubByPrefix(clubName);
+    if (resolved) {
+      clubLogo = clubLogo || resolved.logo || "";
+      if (clubName.length <= 4) {
+        clubName = resolved.name;
+      }
+    }
+  }
+
+  const ticketDate = dateInputEl.value || todayIso;
+  const fxInfo = await fetchDailyEurToGbp(ticketDate, activeTicketFxRate);
+  const ticketRate = fxInfo.rate || activeTicketFxRate;
+
+  const newStatus = statusSelectEl.value;
+  let savedTicket = null;
+  let shouldAnimate = false;
+
+  if (editingTicketId) {
+    const previous = tickets.find((t) => t.id === editingTicketId);
+    const statusChanged = !previous || previous.status !== newStatus;
+    shouldAnimate = statusChanged || newStatus === "Collected/Ban";
+
+    tickets = tickets.map((t) => {
+      if (t.id !== editingTicketId) return t;
+      savedTicket = {
+        ...t,
+        club: clubName,
+        clubLogo,
+        match,
+        section: sectionInputEl.value.trim(),
+        date: ticketDate,
+        buyAmount,
+        buyCurrency: buyCurrencySelectEl.value,
+        sellAmount,
+        sellCurrency: sellCurrencySelectEl.value,
+        fxRate: ticketRate,
+        status: newStatus
+      };
+      return savedTicket;
+    });
+  } else {
+    savedTicket = {
+      id: `tkt-${Date.now()}`,
+      club: clubName,
+      clubLogo,
+      match,
+      section: sectionInputEl.value.trim(),
+      date: ticketDate,
+      buyAmount,
+      buyCurrency: buyCurrencySelectEl.value,
+      sellAmount,
+      sellCurrency: sellCurrencySelectEl.value,
+      fxRate: ticketRate,
+      status: newStatus
+    };
+    tickets.unshift(savedTicket);
+    shouldAnimate = true;
+  }
+
+  saveTickets();
+  if (savedTicket) {
+    upsertTicket(savedTicket).catch((err) =>
+      console.warn("Konnte Ticket nicht in Firebase speichern:", err)
+    );
+  }
+  const { bufferPct } = getCurrentCalcSettings();
+  const enrichedSaved = savedTicket ? enrichTicket(savedTicket, ticketRate, bufferPct) : null;
+
+  resetFormMode();
+
+  if (shouldAnimate && enrichedSaved) {
+    triggerTicketEffect(fxStageEl, enrichedSaved);
+  }
+});
+
+cancelEditBtn.addEventListener("click", resetFormMode);
+
+tbodyEl.addEventListener("click", (e) => {
+  const editBtn = e.target.closest("[data-edit-id]");
+  if (editBtn) {
+    const id = editBtn.getAttribute("data-edit-id");
+    const target = tickets.find((t) => t.id === id);
+    if (target) setEditMode(target);
+    return;
+  }
+
+  const deleteBtn = e.target.closest("[data-delete-id]");
+  if (!deleteBtn) return;
+  const id = deleteBtn.getAttribute("data-delete-id");
+  tickets = tickets.filter((t) => t.id !== id);
+  saveTickets();
+  removeTicket(id).catch((err) =>
+    console.warn("Konnte Ticket nicht in Firebase löschen:", err)
+  );
+  if (editingTicketId === id) {
+    resetFormMode();
+  } else {
+    refreshAll();
+  }
+});
+
+exportCsvBtn.addEventListener("click", () => {
+  const csv = ticketsToCsv(getEnrichedRows());
+  const dateTag = new Date().toISOString().slice(0, 10);
+  downloadCsv(csv, `avocado-lagoon-${dateTag}.csv`);
+});
+
+// Start: Tagesaktuellen Wechselkurs automatisch laden & Ansicht rendern
+refreshAll();
+loadCalculatorRate(todayIso);
+
+let hasReceivedFirestoreSnapshot = false;
+subscribeTickets((remoteTickets) => {
+  if (remoteTickets.length > 0) {
+    tickets = remoteTickets.map((t) => normalizeTicket(t, config.fx.fallbackEurToGbp));
+    saveTickets();
+    refreshAll();
+  } else if (!hasReceivedFirestoreSnapshot && tickets.length > 0) {
+    for (const t of tickets) {
+      upsertTicket(t).catch((err) =>
+        console.warn("Konnte lokales Ticket nicht migrieren:", err)
+      );
+    }
+  }
+  hasReceivedFirestoreSnapshot = true;
+});
