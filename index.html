@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Avocado Lagoon</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f131a' stroke='%23f97316' stroke-width='3'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-weight='700' font-size='26' fill='%23fb923c'%3EAL%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="css/theme.css" />
+</head>
+<body>
+  <div class="top-accent-bar"></div>
+  <div class="wrap">
+    <header class="topbar">
+      <div class="brand-block">
+        <div class="brand-badge" aria-hidden="true">AL</div>
+        <div>
+          <h1 id="brand-title">Avocado <span class="accent-text">Lagoon</span></h1>
+          <p id="brand-subtitle">Ticket Reselling, Tageskurs-Kalkulation &amp; Inventar</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <div id="live-fx-pill" class="fx-pill" title="Tagesaktueller Referenzkurs">
+          <span class="fx-dot"></span>
+          <span id="live-fx-text">Lade Tageskurs...</span>
+        </div>
+        <button id="export-csv-btn" type="button" class="btn-secondary">CSV Exportieren</button>
+      </div>
+    </header>
+
+    <section class="panel panel-calc" aria-label="Währungsrechner EUR und GBP">
+      <div class="panel-header">
+        <h2><span class="section-dot"></span>EUR &harr; GBP Tageskurs-Kalkulator</h2>
+        <button id="refresh-fx-btn" type="button" class="btn-ghost" title="Tageskurs neu abrufen">&#8635; Tageskurs aktualisieren</button>
+      </div>
+
+      <div class="calc-split">
+        <div class="form-grid-2">
+          <label class="field">
+            <span>Ticket-Einkauf</span>
+            <div class="money-input-group">
+              <input id="calc-buy-price" type="number" inputmode="decimal" step="any" min="0" placeholder="120" />
+              <select id="calc-buy-currency" class="currency-select" aria-label="Einkaufswährung">
+                <option value="GBP" selected>&pound; GBP</option>
+                <option value="EUR">&euro; EUR</option>
+              </select>
+            </div>
+          </label>
+
+          <label class="field">
+            <span>Ziel-Verkauf</span>
+            <div class="money-input-group">
+              <input id="calc-sell-price" type="number" inputmode="decimal" step="any" min="0" placeholder="185" />
+              <select id="calc-sell-currency" class="currency-select" aria-label="Verkaufswährung">
+                <option value="EUR" selected>&euro; EUR</option>
+                <option value="GBP">&pound; GBP</option>
+              </select>
+            </div>
+          </label>
+
+          <label class="field">
+            <span>Kurs-Datum (Tageskurs)</span>
+            <input id="calc-fx-date" type="date" />
+          </label>
+
+          <label class="field">
+            <span>FX / Gebühren-Puffer (%)</span>
+            <div class="money-input-group">
+              <input id="fx-buffer" type="number" inputmode="decimal" step="any" min="0" placeholder="2.5" />
+              <span class="unit-addon">%</span>
+            </div>
+          </label>
+
+          <label class="field field-span-2">
+            <span>Aktiver Kurs (1 EUR = ? GBP &mdash; automatisch vom gewählten Tag)</span>
+            <div class="money-input-group">
+              <input id="fx-rate" type="number" inputmode="decimal" step="any" min="0.0001" placeholder="0.8368" />
+              <span id="calc-rate-source" class="unit-addon unit-addon-wide">Tageskurs</span>
+            </div>
+          </label>
+        </div>
+
+        <div id="fx-output" class="result-box"></div>
+      </div>
+    </section>
+
+    <section class="panel" aria-label="Neues Ticket hinzufügen">
+      <div class="panel-header">
+        <h2 id="form-heading"><span class="section-dot"></span>Neues Ticket ins Inventar</h2>
+        <span id="ticket-fx-hint" class="muted-hint"></span>
+      </div>
+
+      <form id="ticket-form" class="ticket-form" autocomplete="off">
+        <div class="field club-field">
+          <label for="tkt-club">Verein (Suche oder 3 Buchstaben, z. B. Ars)</label>
+          <div class="club-input-wrap">
+            <div id="club-logo-preview" class="club-logo-preview" aria-hidden="true"></div>
+            <input id="tkt-club" type="text" placeholder="z. B. Ars, Che, Bay, Real..." required />
+            <div id="club-suggestions" class="club-suggestions" hidden></div>
+          </div>
+        </div>
+
+        <label class="field">
+          <span>Spiel / Fixture</span>
+          <input id="tkt-match" type="text" placeholder="z. B. ARS vs MCI" required />
+        </label>
+
+        <label class="field">
+          <span>Block / Tribüne</span>
+          <input id="tkt-section" type="text" placeholder="z. B. North Bank Upper" />
+        </label>
+
+        <label class="field">
+          <span>Datum (für Tageskurs)</span>
+          <input id="tkt-date" type="date" required />
+        </label>
+
+        <label class="field">
+          <span>Einkauf</span>
+          <div class="money-input-group">
+            <input id="tkt-buy-amount" type="number" inputmode="decimal" step="any" min="0" placeholder="115" required />
+            <select id="tkt-buy-currency" class="currency-select" aria-label="Ticket Einkaufswährung">
+              <option value="GBP" selected>&pound; GBP</option>
+              <option value="EUR">&euro; EUR</option>
+            </select>
+          </div>
+        </label>
+
+        <label class="field">
+          <span>Verkauf</span>
+          <div class="money-input-group">
+            <input id="tkt-sell-amount" type="number" inputmode="decimal" step="any" min="0" placeholder="185" required />
+            <select id="tkt-sell-currency" class="currency-select" aria-label="Ticket Verkaufswährung">
+              <option value="EUR" selected>&euro; EUR</option>
+              <option value="GBP">&pound; GBP</option>
+            </select>
+          </div>
+        </label>
+
+        <label class="field">
+          <span>Status</span>
+          <select id="tkt-status">
+            <option value="Gelistet">Gelistet</option>
+            <option value="Transfer offen">Transfer offen</option>
+            <option value="Delivered">Delivered</option>
+            <option value="Collected/Ban">Collected/Ban</option>
+          </select>
+        </label>
+
+        <div class="form-actions">
+          <button id="submit-btn" type="submit" class="btn-primary">Ticket listen</button>
+          <button id="cancel-edit-btn" type="button" class="btn-secondary" hidden>Abbrechen</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="panel" aria-label="Ticket-Inventar und Marge">
+      <div class="panel-header">
+        <h2><span class="section-dot"></span>Ticket-Inventar &amp; Marge</h2>
+        <div id="inventory-summary" class="summary-bar"></div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Verein</th>
+              <th>Spiel</th>
+              <th>Block</th>
+              <th>Datum &amp; Kurs</th>
+              <th>Einkauf</th>
+              <th>Einkauf (&euro; inkl. Puffer)</th>
+              <th>Verkauf</th>
+              <th>Marge</th>
+              <th>Status</th>
+              <th>Aktionen</th>
+            </tr>
+          </thead>
+          <tbody id="inventory-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <!-- Animations-Overlay für Book of Ra, grüne Zahlen & Collected/Ban Speed GIF -->
+  <div id="fx-stage" class="fx-stage" aria-live="polite"></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
