@@ -372,6 +372,75 @@
   <!-- Top Akzentbalken -->
   <div class="h-1 w-full bg-gradient-to-r from-orange-600 via-amber-400 to-orange-500"></div>
 
+  <!-- Login / Registrierungs-Gate -->
+  <div id="auth-gate" class="fixed inset-0 z-[100] flex items-center justify-center bg-al-bg/95 p-4 backdrop-blur-md">
+    <div class="w-full max-w-md rounded-2xl border border-al-border bg-al-panel p-6 shadow-2xl shadow-black/70">
+      <div class="flex items-center gap-3.5">
+        <div class="relative flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br from-orange-500 to-amber-500 p-[2px] glow-orange">
+          <img
+            src="logo.png"
+            alt="Avocado Lagoon Logo"
+            class="h-full w-full rounded-[10px] object-cover bg-al-bg"
+            onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+          />
+          <div style="display:none" class="h-full w-full items-center justify-center rounded-[10px] bg-al-bg text-base font-extrabold tracking-tight text-white">
+            AL
+          </div>
+        </div>
+        <div>
+          <h2 class="text-xl font-extrabold tracking-tight text-white">
+            Avocado <span class="text-al-orange">Lagoon</span>
+          </h2>
+          <p class="text-xs text-slate-400">Einmal einloggen — direkt auf deinem User starten</p>
+        </div>
+      </div>
+
+      <!-- Mode-Tabs -->
+      <div class="mt-5 grid grid-cols-2 gap-1.5 rounded-xl border border-al-border bg-al-input p-1">
+        <button id="auth-tab-login" type="button" class="rounded-lg bg-al-orange px-3 py-2 text-xs font-bold text-white transition">
+          Anmelden
+        </button>
+        <button id="auth-tab-register" type="button" class="rounded-lg px-3 py-2 text-xs font-semibold text-slate-400 transition hover:text-white">
+          Account erstellen
+        </button>
+      </div>
+
+      <form id="auth-form" class="mt-4 space-y-3.5">
+        <div>
+          <label for="auth-email" class="mb-1 block text-xs font-medium text-slate-300">E-Mail</label>
+          <input id="auth-email" name="email" type="email" required autocomplete="email" placeholder="name@example.com" class="w-full rounded-xl border border-al-inputBorder bg-al-input px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-al-orange focus:outline-none" />
+        </div>
+
+        <div>
+          <label for="auth-password" class="mb-1 block text-xs font-medium text-slate-300">Passwort</label>
+          <input id="auth-password" name="password" type="password" required autocomplete="current-password" minlength="6" placeholder="Mindestens 6 Zeichen" class="w-full rounded-xl border border-al-inputBorder bg-al-input px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-al-orange focus:outline-none" />
+        </div>
+
+        <!-- Nur beim Registrieren: Eigenes Start-Profil verknüpfen -->
+        <div id="auth-register-fields" class="hidden space-y-2.5 rounded-xl border border-al-border bg-al-elev/60 p-3">
+          <div>
+            <label for="auth-user-profile-select" class="mb-1 block text-xs font-medium text-slate-300">Dein eigenes User-Profil (Startseite nach Login)</label>
+            <select id="auth-user-profile-select" class="w-full rounded-xl border border-al-inputBorder bg-al-input px-3 py-2 text-sm text-white focus:border-al-orange focus:outline-none"></select>
+          </div>
+          <div id="auth-custom-profile-wrap" class="hidden">
+            <label for="auth-user-profile-custom" class="mb-1 block text-xs font-medium text-slate-400">Name für dein neues User-Profil</label>
+            <input id="auth-user-profile-custom" type="text" placeholder="z. B. Malik Main" class="w-full rounded-xl border border-al-inputBorder bg-al-input px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-al-orange focus:outline-none" />
+          </div>
+        </div>
+
+        <div id="auth-error" class="hidden rounded-xl border border-red-500/40 bg-red-500/10 px-3 py-2 text-xs font-medium text-red-300"></div>
+
+        <button id="auth-submit-btn" type="submit" class="w-full rounded-xl bg-al-orange px-4 py-2.5 text-sm font-bold text-white shadow-md shadow-orange-500/20 transition hover:bg-orange-400 active:scale-[0.99]">
+          Einloggen
+        </button>
+      </form>
+
+      <p class="mt-4 text-center text-[11px] leading-relaxed text-slate-400">
+        Sobald du drin bist, landest du direkt auf deinem User und hast trotzdem vollen Zugriff auf <span class="font-semibold text-slate-200">alle anderen User-Profile</span>.
+      </p>
+    </div>
+  </div>
+
   <div class="mx-auto max-w-[1440px] px-4 py-6 sm:px-6 lg:px-8 space-y-6">
     <!-- 1. HEADER / TOPBAR -->
     <header class="flex flex-col gap-4 rounded-2xl border border-al-border bg-al-panel/95 p-4 sm:p-5 lg:flex-row lg:items-center lg:justify-between shadow-lg">
@@ -462,6 +531,17 @@
         <button id="new-ticket-btn" type="button" class="rounded-xl bg-al-orange px-3.5 py-2 text-xs font-bold text-white shadow-md shadow-orange-500/20 transition hover:bg-orange-400 active:scale-[0.98]">
           + Neues Ticket
         </button>
+
+        <!-- Eingeloggter Account + Abmelden -->
+        <div id="account-pill" class="hidden items-center gap-2 rounded-xl border border-al-border bg-al-elev px-2.5 py-1.5">
+          <div class="flex flex-col leading-tight">
+            <span id="account-email-label" class="max-w-[130px] truncate text-[11px] font-semibold text-white"></span>
+            <span id="account-default-user-label" class="text-[10px] text-al-orangeSoft"></span>
+          </div>
+          <button id="logout-btn" type="button" class="rounded-lg border border-al-border bg-al-input px-2 py-1 text-[10px] font-semibold text-slate-300 transition hover:border-red-500/50 hover:text-al-neg" title="Abmelden">
+            Abmelden
+          </button>
+        </div>
       </div>
     </header>
 
@@ -793,6 +873,10 @@
     const SOUND_KEY = 'avocado_lagoon_v2_sound_enabled';
     const PROFILES_KEY = 'avocado_lagoon_v2_profiles';
     const USERS_KEY = 'avocado_lagoon_v2_users';
+    const AUTH_ACCOUNTS_KEY = 'avocado_lagoon_v2_local_accounts';
+    const AUTH_SESSION_KEY = 'avocado_lagoon_v2_auth_session';
+    const AUTH_PROFILE_MAP_KEY = 'avocado_lagoon_v2_email_profile_map';
+    const AUTH_LAST_EMAIL_KEY = 'avocado_lagoon_v2_last_email';
 
     const STATUSES = ['Gelistet', 'Verkauft', 'Transfer offen', 'Delivered', 'Collected/Ban'];
     const FALLBACK_EUR_TO_GBP = 0.8368;
@@ -1173,6 +1257,12 @@
     let activeTicketFxRate = fxSettings.rate;
     let editingId = null;
     let audioCtx = null;
+    let emailProfileMap = loadJson(AUTH_PROFILE_MAP_KEY, {});
+    if (!emailProfileMap || typeof emailProfileMap !== 'object') emailProfileMap = {};
+    let currentAuthSession = null;
+    let authMode = 'login';
+    let userHasManuallySwitchedFilter = false;
+    let firebaseAuthApi = null;
 
     function normalizeStatus(rawStatus) {
       if (rawStatus === 'Geliefert') return 'Delivered';
@@ -1262,14 +1352,35 @@
 
     async function initFirebaseSync() {
       try {
-        const [{ initializeApp }, firestore] = await Promise.all([
+        const [{ initializeApp }, firestore, fbAuth] = await Promise.all([
           import('https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js'),
-          import('https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js')
+          import('https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js'),
+          import('https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js')
         ]);
         const app = initializeApp(FIREBASE_CONFIG);
         const db = firestore.getFirestore(app);
+        const auth = fbAuth.getAuth(app);
         const ticketsRef = firestore.collection(db, 'avocado_tickets');
         const metaDocRef = firestore.doc(db, 'avocado_meta', 'workspace');
+
+        firebaseAuthApi = {
+          login: (email, password) => fbAuth.signInWithEmailAndPassword(auth, email, password),
+          register: (email, password) => fbAuth.createUserWithEmailAndPassword(auth, email, password),
+          logout: () => fbAuth.signOut(auth)
+        };
+
+        fbAuth.onAuthStateChanged(auth, (fbUser) => {
+          if (fbUser && fbUser.email) {
+            const normEmail = fbUser.email.toLowerCase();
+            const linkedUser = emailProfileMap[normEmail] || currentAuthSession?.defaultUser || users[0] || DEFAULT_USERS[0];
+            applyLoggedInSession({
+              email: fbUser.email,
+              uid: fbUser.uid,
+              defaultUser: linkedUser,
+              mode: 'firebase'
+            }, true);
+          }
+        });
 
         firebaseApi = {
           upsertTicket: async (t) => {
@@ -1279,7 +1390,7 @@
             await firestore.deleteDoc(firestore.doc(db, 'avocado_tickets', id));
           },
           saveMeta: async () => {
-            await firestore.setDoc(metaDocRef, { profiles, users, updatedAt: Date.now() }, { merge: true });
+            await firestore.setDoc(metaDocRef, { profiles, users, emailProfileMap, updatedAt: Date.now() }, { merge: true });
           }
         };
 
@@ -1330,12 +1441,28 @@
               users = data.users;
               saveJson(USERS_KEY, users);
             }
+            if (data.emailProfileMap && typeof data.emailProfileMap === 'object') {
+              emailProfileMap = { ...emailProfileMap, ...data.emailProfileMap };
+              saveJson(AUTH_PROFILE_MAP_KEY, emailProfileMap);
+              if (currentAuthSession?.email) {
+                const cloudLinked = emailProfileMap[currentAuthSession.email.toLowerCase()];
+                if (cloudLinked && users.includes(cloudLinked)) {
+                  currentAuthSession.defaultUser = cloudLinked;
+                  saveJson(AUTH_SESSION_KEY, currentAuthSession);
+                  updateAccountPillUi();
+                  if (!userHasManuallySwitchedFilter) {
+                    activeUserFilter = cloudLinked;
+                  }
+                }
+              }
+            }
             refreshAll();
           },
           () => {}
         );
       } catch {
         firebaseApi = null;
+        firebaseAuthApi = null;
         setSyncBadge('local');
       }
     }
@@ -1357,28 +1484,313 @@
     async function persistMeta() {
       saveJson(PROFILES_KEY, profiles);
       saveJson(USERS_KEY, users);
+      saveJson(AUTH_PROFILE_MAP_KEY, emailProfileMap);
       if (firebaseApi) {
         try { await firebaseApi.saveMeta(); } catch {}
       }
     }
 
     // =========================================================================
-    // 5. WEB AUDIO CASINO SOUNDS + ORIGINAL ANIMATIONS (Book of Ra & Speed GIF)
+    // 4B. LOGIN-SYSTEM (E-Mail & Passwort + Direkt-Landing auf eigenem User)
     // =========================================================================
-    function getAudioCtx() {
+    async function hashPassword(password, salt) {
+      const payload = `${salt}:${password}`;
       try {
-        if (!audioCtx) {
-          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-          if (AudioContextClass) audioCtx = new AudioContextClass();
+        if (window.crypto && window.crypto.subtle) {
+          const buf = await window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(payload));
+          return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join('');
         }
-        if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
-        return audioCtx;
-      } catch {
-        return null;
+      } catch {}
+      // Einfacher deterministischer Fallback falls kein Secure Context aktiv ist
+      let hash = 0;
+      for (let i = 0; i < payload.length; i++) {
+        hash = ((hash << 5) - hash) + payload.charCodeAt(i);
+        hash |= 0;
+      }
+      return `fb_${Math.abs(hash).toString(16)}`;
+    }
+
+    function setAuthError(msg) {
+      const box = document.getElementById('auth-error');
+      if (!msg) {
+        box.textContent = '';
+        box.classList.add('hidden');
+      } else {
+        box.textContent = msg;
+        box.classList.remove('hidden');
       }
     }
 
-    function playTone(ctx, freq, startTime, duration, type = 'triangle', gainVal = 0.14) {
+    function populateAuthProfileSelect() {
+      const sel = document.getElementById('auth-user-profile-select');
+      const customWrap = document.getElementById('auth-custom-profile-wrap');
+      sel.innerHTML = users.map((u) => `<option value="${escapeHtml(u)}" class="bg-al-panel text-white">${escapeHtml(u)}</option>`).join('') +
+        `<option value="__new__" class="bg-al-panel text-al-orangeSoft">+ Neues User-Profil anlegen...</option>`;
+      customWrap.classList.toggle('hidden', sel.value !== '__new__');
+    }
+
+    function setAuthMode(mode) {
+      authMode = mode === 'register' ? 'register' : 'login';
+      const isReg = authMode === 'register';
+      const tabLogin = document.getElementById('auth-tab-login');
+      const tabReg = document.getElementById('auth-tab-register');
+      const regFields = document.getElementById('auth-register-fields');
+      const submitBtn = document.getElementById('auth-submit-btn');
+      const pwInput = document.getElementById('auth-password');
+
+      tabLogin.className = isReg
+        ? 'rounded-lg px-3 py-2 text-xs font-semibold text-slate-400 transition hover:text-white'
+        : 'rounded-lg bg-al-orange px-3 py-2 text-xs font-bold text-white transition';
+      tabReg.className = isReg
+        ? 'rounded-lg bg-al-orange px-3 py-2 text-xs font-bold text-white transition'
+        : 'rounded-lg px-3 py-2 text-xs font-semibold text-slate-400 transition hover:text-white';
+
+      regFields.classList.toggle('hidden', !isReg);
+      submitBtn.textContent = isReg ? 'Account erstellen & einloggen' : 'Einloggen';
+      pwInput.setAttribute('autocomplete', isReg ? 'new-password' : 'current-password');
+      if (isReg) populateAuthProfileSelect();
+      setAuthError('');
+    }
+
+    function updateAccountPillUi() {
+      const pill = document.getElementById('account-pill');
+      if (!currentAuthSession) {
+        pill.classList.add('hidden');
+        pill.classList.remove('flex');
+        return;
+      }
+      document.getElementById('account-email-label').textContent = currentAuthSession.email;
+      document.getElementById('account-default-user-label').textContent = `★ Start: ${currentAuthSession.defaultUser}`;
+      pill.classList.remove('hidden');
+      pill.classList.add('flex');
+    }
+
+    function applyLoggedInSession(session, silent = false) {
+      const normEmail = String(session.email || '').trim().toLowerCase();
+      let targetUser = session.defaultUser || emailProfileMap[normEmail] || users[0] || DEFAULT_USERS[0];
+      if (!users.includes(targetUser)) {
+        users.push(targetUser);
+        persistMeta();
+      }
+      emailProfileMap[normEmail] = targetUser;
+      saveJson(AUTH_PROFILE_MAP_KEY, emailProfileMap);
+
+      currentAuthSession = {
+        email: session.email,
+        uid: session.uid || normEmail,
+        defaultUser: targetUser,
+        mode: session.mode || 'local'
+      };
+      saveJson(AUTH_SESSION_KEY, currentAuthSession);
+      try { localStorage.setItem(AUTH_LAST_EMAIL_KEY, session.email); } catch {}
+
+      // Direkt auf eigenem User landen (voller Zugriff auf alle anderen User bleibt im Dropdown!)
+      if (!userHasManuallySwitchedFilter || !silent) {
+        activeUserFilter = targetUser;
+      }
+      updateAccountPillUi();
+
+      const gate = document.getElementById('auth-gate');
+      gate.classList.add('hidden');
+      gate.classList.remove('flex');
+
+      refreshAll();
+      if (!editingId && users.includes(targetUser)) {
+        document.getElementById('f-user').value = targetUser;
+      }
+      if (!silent) {
+        showToast(`Eingeloggt · Geladen auf ${targetUser}`);
+      }
+    }
+
+    function openAuthGate(defaultMode = 'login') {
+      const gate = document.getElementById('auth-gate');
+      setAuthMode(defaultMode);
+      const emailEl = document.getElementById('auth-email');
+      try {
+        const lastEmail = localStorage.getItem(AUTH_LAST_EMAIL_KEY) || '';
+        if (lastEmail && !emailEl.value) emailEl.value = lastEmail;
+      } catch {}
+      gate.classList.remove('hidden');
+      gate.classList.add('flex');
+      setTimeout(() => {
+        if (emailEl.value) document.getElementById('auth-password').focus();
+        else emailEl.focus();
+      }, 40);
+    }
+
+    document.getElementById('auth-tab-login').addEventListener('click', () => setAuthMode('login'));
+    document.getElementById('auth-tab-register').addEventListener('click', () => setAuthMode('register'));
+    document.getElementById('auth-user-profile-select').addEventListener('change', (e) => {
+      const customWrap = document.getElementById('auth-custom-profile-wrap');
+      const isNew = e.target.value === '__new__';
+      customWrap.classList.toggle('hidden', !isNew);
+      if (isNew) document.getElementById('auth-user-profile-custom').focus();
+    });
+
+    document.getElementById('auth-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      setAuthError('');
+
+      const email = document.getElementById('auth-email').value.trim();
+      const normEmail = email.toLowerCase();
+      const password = document.getElementById('auth-password').value;
+      const submitBtn = document.getElementById('auth-submit-btn');
+
+      if (!email || !email.includes('@')) {
+        setAuthError('Bitte gib eine gültige E-Mail-Adresse ein.');
+        return;
+      }
+      if (password.length < 6) {
+        setAuthError('Das Passwort muss mindestens 6 Zeichen lang sein.');
+        return;
+      }
+
+      submitBtn.disabled = true;
+      const prevBtnText = submitBtn.textContent;
+      submitBtn.textContent = 'Prüfe Zugangsdaten...';
+
+      try {
+        const localAccounts = loadJson(AUTH_ACCOUNTS_KEY, {});
+
+        if (authMode === 'register') {
+          let chosenUser = document.getElementById('auth-user-profile-select').value;
+          if (chosenUser === '__new__') {
+            chosenUser = document.getElementById('auth-user-profile-custom').value.trim();
+            if (!chosenUser) {
+              setAuthError('Bitte gib einen Namen für dein neues User-Profil ein.');
+              return;
+            }
+          }
+          if (!users.includes(chosenUser)) {
+            users.push(chosenUser);
+          }
+
+          let registeredViaFirebase = false;
+          let uid = `local-${Date.now()}`;
+
+          if (firebaseAuthApi) {
+            try {
+              const cred = await firebaseAuthApi.register(email, password);
+              uid = cred.user.uid;
+              registeredViaFirebase = true;
+            } catch (err) {
+              const code = err?.code || '';
+              if (code === 'auth/email-already-in-use') {
+                setAuthError('Diese E-Mail ist bereits registriert. Bitte wechsle auf "Anmelden".');
+                return;
+              }
+              if (code === 'auth/weak-password') {
+                setAuthError('Passwort ist zu schwach (mind. 6 Zeichen).');
+                return;
+              }
+              if (code === 'auth/invalid-email') {
+                setAuthError('Ungültige E-Mail-Adresse.');
+                return;
+              }
+              // Falls E-Mail/Passwort-Provider in Firebase noch nicht aktiviert ist -> nahtloser lokaler Fallback
+            }
+          }
+
+          if (!registeredViaFirebase) {
+            if (localAccounts[normEmail]) {
+              setAuthError('Diese E-Mail existiert bereits lokal. Bitte melde dich an.');
+              return;
+            }
+            const salt = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+            const hash = await hashPassword(password, salt);
+            localAccounts[normEmail] = { email, salt, hash, defaultUser: chosenUser, createdAt: Date.now() };
+            saveJson(AUTH_ACCOUNTS_KEY, localAccounts);
+          }
+
+          emailProfileMap[normEmail] = chosenUser;
+          await persistMeta();
+          userHasManuallySwitchedFilter = false;
+          applyLoggedInSession({
+            email,
+            uid,
+            defaultUser: chosenUser,
+            mode: registeredViaFirebase ? 'firebase' : 'local'
+          });
+          document.getElementById('auth-password').value = '';
+          return;
+        }
+
+        // Login-Modus
+        let loggedInFirebase = false;
+        let uid = null;
+
+        if (firebaseAuthApi) {
+          try {
+            const cred = await firebaseAuthApi.login(email, password);
+            uid = cred.user.uid;
+            loggedInFirebase = true;
+          } catch (err) {
+            const code = err?.code || '';
+            if ((code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found') && !localAccounts[normEmail]) {
+              setAuthError('E-Mail oder Passwort falsch. Noch kein Account? Klick oben auf "Account erstellen".');
+              return;
+            }
+            // Falls Firebase-Auth nicht aktiviert oder Account lokal angelegt -> unten lokal prüfen
+          }
+        }
+
+        if (loggedInFirebase) {
+          const linkedUser = emailProfileMap[normEmail] || users[0] || DEFAULT_USERS[0];
+          userHasManuallySwitchedFilter = false;
+          applyLoggedInSession({ email, uid, defaultUser: linkedUser, mode: 'firebase' });
+          document.getElementById('auth-password').value = '';
+          return;
+        }
+
+        const localAcc = localAccounts[normEmail];
+        if (!localAcc) {
+          setAuthError('Kein Account mit dieser E-Mail gefunden. Erstelle oben zuerst deinen Account.');
+          return;
+        }
+        const computedHash = await hashPassword(password, localAcc.salt);
+        if (computedHash !== localAcc.hash) {
+          setAuthError('Falsches Passwort. Bitte erneut versuchen.');
+          return;
+        }
+
+        const linkedUser = emailProfileMap[normEmail] || localAcc.defaultUser || users[0] || DEFAULT_USERS[0];
+        userHasManuallySwitchedFilter = false;
+        applyLoggedInSession({ email: localAcc.email || email, uid: normEmail, defaultUser: linkedUser, mode: 'local' });
+        document.getElementById('auth-password').value = '';
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = prevBtnText;
+      }
+    });
+
+    document.getElementById('logout-btn').addEventListener('click', async () => {
+      if (firebaseAuthApi) {
+        try { await firebaseAuthApi.logout(); } catch {}
+      }
+      currentAuthSession = null;
+      userHasManuallySwitchedFilter = false;
+      try { localStorage.removeItem(AUTH_SESSION_KEY); } catch {}
+      updateAccountPillUi();
+      openAuthGate('login');
+      showToast('Erfolgreich abgemeldet');
+    });
+
+    // =========================================================================
+    // 5. WEB AUDIO CASINO- & SAD-SOUNDS + ANIMATIONEN
+    // =========================================================================
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) audioCtx = new AudioCtx();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playTone(ctx, freq, startTime, duration, type = 'sine', gainVal = 0.1) {
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
       osc.type = type;
@@ -1389,7 +1801,7 @@
       osc.connect(gain);
       gain.connect(ctx.destination);
       osc.start(startTime);
-      osc.stop(startTime + duration + 0.02);
+      osc.stop(startTime + duration + 0.03);
     }
 
     function playListedSound() {
@@ -1397,12 +1809,10 @@
       const ctx = getAudioCtx();
       if (!ctx) return;
       const now = ctx.currentTime;
-      // Book of Ra mystischer Walzen- & Gold-Chime
-      playTone(ctx, 293.66, now, 0.07, 'square', 0.05);
-      playTone(ctx, 369.99, now + 0.07, 0.07, 'square', 0.05);
-      playTone(ctx, 440.0, now + 0.14, 0.12, 'triangle', 0.11);
-      playTone(ctx, 587.33, now + 0.24, 0.26, 'triangle', 0.13);
-      playTone(ctx, 880.0, now + 0.34, 0.42, 'sine', 0.14);
+      const notes = [440, 523.25, 659.25, 880, 1046.5];
+      notes.forEach((f, idx) => {
+        playTone(ctx, f, now + idx * 0.075, 0.28, 'triangle', 0.09);
+      });
     }
 
     function playJackpotSound() {
@@ -1410,10 +1820,9 @@
       const ctx = getAudioCtx();
       if (!ctx) return;
       const now = ctx.currentTime;
-      const notes = [523.25, 659.25, 783.99, 1046.5, 1318.51];
-      notes.forEach((freq, i) => {
-        playTone(ctx, freq, now + i * 0.085, 0.28, 'triangle', 0.14);
-        playTone(ctx, freq * 2, now + i * 0.085, 0.2, 'sine', 0.05);
+      const fanfare = [523.25, 659.25, 783.99, 1046.5];
+      fanfare.forEach((f, idx) => {
+        playTone(ctx, f, now + idx * 0.09, 0.24, 'triangle', 0.11);
       });
       const coinStart = now + 0.45;
       for (let i = 0; i < 6; i++) {
@@ -2217,13 +2626,20 @@
     }
     function renderUserManageList() {
       const wrap = document.getElementById('user-manage-list');
-      wrap.innerHTML = users.map((name, idx) => `
-        <div class="flex items-center gap-2 rounded-xl border border-al-border bg-al-elev px-2.5 py-2">
-          <input type="text" value="${escapeHtml(name)}" data-user-input="${idx}" class="w-full rounded-lg border border-transparent bg-transparent px-2 py-1 text-xs font-semibold text-white focus:border-al-orange focus:bg-al-input focus:outline-none" />
-          <button type="button" data-save-user="${idx}" class="shrink-0 rounded-lg border border-al-border bg-al-input px-2 py-1 text-[11px] font-semibold text-al-ok hover:border-emerald-400">Save</button>
-          <button type="button" data-del-user="${idx}" class="shrink-0 rounded-lg border border-al-border bg-al-input px-2 py-1 text-[11px] font-semibold text-slate-400 hover:border-red-500/50 hover:text-al-neg">✕</button>
-        </div>
-      `).join('');
+      const defaultUser = currentAuthSession?.defaultUser || '';
+      wrap.innerHTML = users.map((name, idx) => {
+        const isDefault = defaultUser && name === defaultUser;
+        return `
+          <div class="flex items-center gap-2 rounded-xl border ${isDefault ? 'border-orange-500/45 bg-orange-500/10' : 'border-al-border bg-al-elev'} px-2.5 py-2">
+            <button type="button" data-set-default-user="${idx}" class="shrink-0 rounded-lg border px-1.5 py-1 text-[11px] font-bold transition ${isDefault ? 'border-al-orange bg-al-orange/20 text-al-orangeSoft' : 'border-al-border bg-al-input text-slate-400 hover:border-al-orange hover:text-al-orangeSoft'}" title="${isDefault ? 'Dein Standard-Startprofil nach Login' : 'Als dein Standard-Startprofil setzen'}">
+              ${isDefault ? '★' : '☆'}
+            </button>
+            <input type="text" value="${escapeHtml(name)}" data-user-input="${idx}" class="w-full rounded-lg border border-transparent bg-transparent px-2 py-1 text-xs font-semibold text-white focus:border-al-orange focus:bg-al-input focus:outline-none" />
+            <button type="button" data-save-user="${idx}" class="shrink-0 rounded-lg border border-al-border bg-al-input px-2 py-1 text-[11px] font-semibold text-al-ok hover:border-emerald-400">Save</button>
+            <button type="button" data-del-user="${idx}" class="shrink-0 rounded-lg border border-al-border bg-al-input px-2 py-1 text-[11px] font-semibold text-slate-400 hover:border-red-500/50 hover:text-al-neg">✕</button>
+          </div>
+        `;
+      }).join('');
     }
 
     document.getElementById('open-user-modal-btn').addEventListener('click', openUserModal);
@@ -2250,6 +2666,27 @@
     });
 
     document.getElementById('user-manage-list').addEventListener('click', (e) => {
+      const defaultBtn = e.target.closest('[data-set-default-user]');
+      if (defaultBtn) {
+        const idx = Number(defaultBtn.getAttribute('data-set-default-user'));
+        const chosen = users[idx];
+        if (chosen && currentAuthSession?.email) {
+          const normEmail = currentAuthSession.email.toLowerCase();
+          currentAuthSession.defaultUser = chosen;
+          emailProfileMap[normEmail] = chosen;
+          saveJson(AUTH_SESSION_KEY, currentAuthSession);
+          const localAccounts = loadJson(AUTH_ACCOUNTS_KEY, {});
+          if (localAccounts[normEmail]) {
+            localAccounts[normEmail].defaultUser = chosen;
+            saveJson(AUTH_ACCOUNTS_KEY, localAccounts);
+          }
+          persistMeta();
+          updateAccountPillUi();
+          renderUserManageList();
+          showToast(`Start-Profil auf "${chosen}" gesetzt ★`);
+        }
+        return;
+      }
       const saveBtn = e.target.closest('[data-save-user]');
       if (saveBtn) {
         const idx = Number(saveBtn.getAttribute('data-save-user'));
@@ -2269,6 +2706,12 @@
           return updated;
         });
         if (activeUserFilter === oldName) activeUserFilter = newName;
+        if (currentAuthSession?.defaultUser === oldName) {
+          currentAuthSession.defaultUser = newName;
+          emailProfileMap[currentAuthSession.email.toLowerCase()] = newName;
+          saveJson(AUTH_SESSION_KEY, currentAuthSession);
+          updateAccountPillUi();
+        }
         persistMeta();
         renderUserManageList();
         refreshAll();
@@ -2285,6 +2728,12 @@
         const removed = users[idx];
         users.splice(idx, 1);
         if (activeUserFilter === removed) activeUserFilter = 'Alle';
+        if (currentAuthSession?.defaultUser === removed) {
+          currentAuthSession.defaultUser = users[0];
+          emailProfileMap[currentAuthSession.email.toLowerCase()] = users[0];
+          saveJson(AUTH_SESSION_KEY, currentAuthSession);
+          updateAccountPillUi();
+        }
         tickets = tickets.map((t) => {
           if (t.user !== removed) return t;
           const updated = { ...t, user: users[0] };
@@ -2314,6 +2763,7 @@
 
     document.getElementById('active-user-select').addEventListener('change', (e) => {
       activeUserFilter = e.target.value;
+      userHasManuallySwitchedFilter = true;
       if (activeUserFilter !== 'Alle' && !editingId) {
         document.getElementById('f-user').value = activeUserFilter;
       }
@@ -2600,7 +3050,15 @@
     document.getElementById('calc-rate').value = fxSettings.rate.toFixed(4);
     document.getElementById('calc-buffer').value = fxSettings.buffer;
 
-    refreshAll();
+    const savedSession = loadJson(AUTH_SESSION_KEY, null);
+    if (savedSession && savedSession.email) {
+      applyLoggedInSession(savedSession, true);
+    } else {
+      const hasLocalAccounts = Object.keys(loadJson(AUTH_ACCOUNTS_KEY, {})).length > 0;
+      refreshAll();
+      openAuthGate(hasLocalAccounts ? 'login' : 'register');
+    }
+
     loadCalculatorRate(todayIso);
     initFirebaseSync();
   </script>
