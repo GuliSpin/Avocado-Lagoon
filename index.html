@@ -1,191 +1,2608 @@
 <!doctype html>
-<html lang="de">
+<html lang="de" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Avocado Lagoon</title>
-  <link rel="icon" type="image/png" href="logo.png" />
-  <link rel="apple-touch-icon" href="logo.png" />
-  <link rel="stylesheet" href="css/theme.css" />
+  <title>Avocado Lagoon v2 — Ticket Reselling, Tageskurs-Kalkulation &amp; Inventar</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            al: {
+              bg: '#0b0e14',
+              panel: '#121722',
+              elev: '#171e2c',
+              border: '#232c3d',
+              input: '#0d1119',
+              inputBorder: '#2a3447',
+              orange: '#f97316',
+              orangeSoft: '#fb923c',
+              ok: '#4ade80',
+              neg: '#f87171',
+              sky: '#38bdf8',
+              amber: '#fbbf24'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --panel: #121722;
+      --elev: #171e2c;
+      --border: #232c3d;
+      --orange: #f97316;
+      --orange-soft: #fb923c;
+      --orange-glow: rgba(249, 115, 22, 0.22);
+    }
+
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+      appearance: textfield;
+    }
+    input[type="date"] {
+      color-scheme: dark;
+    }
+
+    body {
+      background:
+        radial-gradient(900px 420px at 85% -10%, rgba(249, 115, 22, 0.08), transparent 60%),
+        radial-gradient(700px 360px at 10% -15%, rgba(251, 146, 60, 0.05), transparent 60%),
+        var(--bg);
+      color: #eef2f8;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .glow-orange { box-shadow: 0 0 24px var(--orange-glow); }
+
+    .custom-scrollbar::-webkit-scrollbar { height: 6px; width: 6px; }
+    .custom-scrollbar::-webkit-scrollbar-track { background: #0d1119; }
+    .custom-scrollbar::-webkit-scrollbar-thumb { background: #2a3447; border-radius: 9999px; }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #3b475e; }
+
+    .panel-collapse {
+      transition: max-height 0.28s ease, opacity 0.24s ease, margin 0.24s ease;
+      overflow: hidden;
+    }
+
+    /* Echte Vereinswappen + Fallback */
+    .club-crest-wrap {
+      position: relative;
+      display: inline-grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .club-crest-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.55));
+    }
+    .club-crest-fallback {
+      width: 100%;
+      height: 100%;
+      border-radius: 9999px;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      border: 1.5px solid rgba(255, 255, 255, 0.22);
+    }
+
+    /* Row Shake + Confetti + White Tear Splash + Logo Glow */
+    @keyframes rowShakeRed {
+      0%, 100% { transform: translateX(0); background-color: rgba(248, 113, 113, 0.16); }
+      20% { transform: translateX(-5px); }
+      40% { transform: translateX(5px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+    .animate-ban { animation: rowShakeRed 0.55s ease; }
+
+    @keyframes confettiFall {
+      0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(105vh) rotate(720deg); opacity: 0; }
+    }
+    .confetti-piece {
+      position: fixed;
+      top: -12px;
+      width: 9px;
+      height: 14px;
+      border-radius: 3px;
+      pointer-events: none;
+      z-index: 10001;
+      animation: confettiFall linear forwards;
+    }
+
+    @keyframes tearSplashArc {
+      0% { transform: translate(0, 0) scale(0.35) rotate(var(--rot-start)); opacity: 0; }
+      12% { opacity: 0.96; }
+      45% { transform: translate(var(--peak-x), var(--peak-y)) scale(var(--scale)) rotate(var(--rot-mid)); opacity: 0.95; }
+      100% { transform: translate(var(--end-x), var(--end-y)) scale(calc(var(--scale) * 0.85)) rotate(var(--rot-end)); opacity: 0; }
+    }
+    @keyframes splashRingExpand {
+      0% { transform: translate(-50%, -50%) scale(0.2); opacity: 0.8; }
+      100% { transform: translate(-50%, -50%) scale(2.4); opacity: 0; }
+    }
+    .tear-splash-drop {
+      position: fixed;
+      pointer-events: none;
+      z-index: 10001;
+      filter: drop-shadow(0 2px 8px rgba(255, 255, 255, 0.45));
+      animation: tearSplashArc cubic-bezier(0.22, 0.72, 0.36, 1) forwards;
+    }
+    .tear-splash-ring {
+      position: fixed;
+      width: 90px;
+      height: 90px;
+      border-radius: 9999px;
+      border: 3px solid rgba(255, 255, 255, 0.75);
+      pointer-events: none;
+      z-index: 10000;
+      animation: splashRingExpand 0.65s ease-out forwards;
+    }
+
+    @keyframes logoGlowPulse {
+      0% { transform: scale(1); box-shadow: 0 0 24px var(--orange-glow); }
+      40% { transform: scale(1.12); box-shadow: 0 0 38px rgba(255, 255, 255, 0.65), 0 0 24px rgba(249, 115, 22, 0.6); }
+      100% { transform: scale(1); box-shadow: 0 0 24px var(--orange-glow); }
+    }
+    .animate-logo-glow { animation: logoGlowPulse 0.65s ease-out; }
+
+    /* =========================================================
+       ORIGINAL ANIMATIONS-STAGE (Book of Ra, Grüne Zahl, Speed GIF Ban)
+       ========================================================= */
+    .fx-stage {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+    }
+    .fx-card {
+      pointer-events: auto;
+      position: relative;
+      border-radius: 18px;
+      padding: 1.4rem 1.8rem;
+      text-align: center;
+      max-width: 390px;
+      width: 100%;
+      cursor: pointer;
+      overflow: hidden;
+      animation: fxCardIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .fx-card.fx-leaving { animation: fxCardOut 0.35s ease forwards; }
+
+    .fx-book-of-ra {
+      background: radial-gradient(circle at 50% 25%, #3d2409 0%, #1a1107 62%, #0e0a06 100%);
+      border: 2px solid #f59e0b;
+      box-shadow:
+        0 0 0 1px rgba(251, 191, 36, 0.35) inset,
+        0 0 42px rgba(245, 158, 11, 0.55),
+        0 20px 50px rgba(0, 0, 0, 0.75);
+    }
+    .fx-ra-rays {
+      position: absolute;
+      inset: -60%;
+      background: conic-gradient(
+        from 0deg,
+        transparent 0deg 18deg,
+        rgba(251, 191, 36, 0.16) 18deg 32deg,
+        transparent 32deg 60deg,
+        rgba(249, 115, 22, 0.14) 60deg 74deg,
+        transparent 74deg 120deg,
+        rgba(251, 191, 36, 0.16) 120deg 136deg,
+        transparent 136deg 180deg,
+        rgba(249, 115, 22, 0.14) 180deg 196deg,
+        transparent 196deg 240deg,
+        rgba(251, 191, 36, 0.16) 240deg 256deg,
+        transparent 256deg 300deg,
+        rgba(249, 115, 22, 0.14) 300deg 316deg,
+        transparent 316deg 360deg
+      );
+      animation: raRaysSpin 9s linear infinite;
+      pointer-events: none;
+    }
+    .fx-ra-content {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.45rem;
+    }
+    .fx-ra-book {
+      width: 78px;
+      height: 78px;
+      animation: raBookFlip 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      filter: drop-shadow(0 0 16px rgba(251, 191, 36, 0.85));
+    }
+    .fx-ra-title {
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: #fcd34d;
+      text-shadow: 0 0 10px rgba(245, 158, 11, 0.8);
+    }
+    .fx-ra-reel {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.35rem 0.75rem;
+      border-radius: 10px;
+      background: rgba(0, 0, 0, 0.48);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      font-weight: 700;
+      font-size: 0.88rem;
+      color: #fef3c7;
+      animation: raReelDrop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    .fx-positive-card {
+      background: radial-gradient(circle at 50% 20%, rgba(20, 83, 45, 0.94), rgba(11, 17, 24, 0.97));
+      border: 2px solid rgba(74, 222, 128, 0.65);
+      box-shadow: 0 0 38px rgba(74, 222, 128, 0.35), 0 18px 44px rgba(0, 0, 0, 0.72);
+    }
+    .fx-number-green {
+      font-size: 2.05rem;
+      font-weight: 800;
+      color: #4ade80;
+      text-shadow: 0 0 18px rgba(74, 222, 128, 0.75);
+      letter-spacing: -0.02em;
+      animation: fxNumberPop 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .fx-sub-label {
+      font-size: 0.85rem;
+      color: #cbd5e1;
+      font-weight: 500;
+    }
+
+    .fx-ban-card {
+      background: radial-gradient(circle at 50% 20%, rgba(127, 29, 29, 0.94), rgba(15, 12, 16, 0.97));
+      border: 2px solid #ef4444;
+      box-shadow: 0 0 42px rgba(239, 68, 68, 0.5), 0 20px 50px rgba(0, 0, 0, 0.8);
+      animation: fxBanShake 0.55s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    }
+    .fx-ban-badge {
+      display: inline-block;
+      font-size: 0.76rem;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #fecaca;
+      background: rgba(239, 68, 68, 0.28);
+      border: 1px solid rgba(248, 113, 113, 0.5);
+      padding: 0.22rem 0.65rem;
+      border-radius: 999px;
+      margin-bottom: 0.5rem;
+    }
+    .fx-speed-gif {
+      width: 210px;
+      height: 155px;
+      object-fit: cover;
+      border-radius: 12px;
+      border: 2px solid rgba(248, 113, 113, 0.55);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+      margin: 0.35rem auto 0.55rem;
+      display: block;
+    }
+    .fx-number-red {
+      font-size: 2.05rem;
+      font-weight: 800;
+      color: #f87171;
+      text-shadow: 0 0 18px rgba(239, 68, 68, 0.8);
+      letter-spacing: -0.02em;
+      animation: fxNumberDrop 0.65s ease forwards;
+    }
+    .fx-spark {
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #fde047;
+      box-shadow: 0 0 8px #f59e0b;
+      pointer-events: none;
+      animation: sparkFly 1.15s ease-out forwards;
+    }
+
+    @keyframes fxCardIn {
+      0% { opacity: 0; transform: scale(0.84) translateY(18px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    @keyframes fxCardOut {
+      0% { opacity: 1; transform: scale(1) translateY(0); }
+      100% { opacity: 0; transform: scale(0.92) translateY(-16px); }
+    }
+    @keyframes raRaysSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes raBookFlip {
+      0% { transform: perspective(500px) rotateY(-120deg) scale(0.5); opacity: 0; }
+      60% { transform: perspective(500px) rotateY(18deg) scale(1.12); opacity: 1; }
+      100% { transform: perspective(500px) rotateY(0deg) scale(1); opacity: 1; }
+    }
+    @keyframes raReelDrop {
+      0% { transform: translateY(-22px) scale(0.9); opacity: 0; }
+      100% { transform: translateY(0) scale(1); opacity: 1; }
+    }
+    @keyframes fxNumberPop {
+      0% { transform: translateY(18px) scale(0.72); opacity: 0; }
+      55% { transform: translateY(-4px) scale(1.1); opacity: 1; }
+      100% { transform: translateY(0) scale(1); opacity: 1; }
+    }
+    @keyframes fxNumberDrop {
+      0% { transform: translateY(-12px) scale(1.15); opacity: 0; }
+      100% { transform: translateY(0) scale(1); opacity: 1; }
+    }
+    @keyframes fxBanShake {
+      0% { opacity: 0; transform: scale(0.88); }
+      20% { opacity: 1; transform: translateX(-8px) rotate(-1deg); }
+      38% { transform: translateX(7px) rotate(1deg); }
+      56% { transform: translateX(-5px) rotate(-0.5deg); }
+      74% { transform: translateX(4px); }
+      100% { opacity: 1; transform: translateX(0) rotate(0); }
+    }
+    @keyframes sparkFly {
+      0% { opacity: 1; transform: translate(0, 0) scale(1); }
+      100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0.2); }
+    }
+  </style>
 </head>
-<body>
-  <div class="top-accent-bar"></div>
-  <div class="wrap">
-    <header class="topbar">
-      <div class="brand-block">
-        <div class="brand-badge brand-logo-wrap" style="overflow:hidden;padding:0;background:transparent;border:1.5px solid rgba(249,115,22,0.55);width:54px;height:54px;flex-shrink:0;">
-          <img src="logo.png" alt="Avocado Lagoon Logo" class="brand-logo-img" style="width:100%;height:100%;object-fit:cover;display:block;" onerror="this.replaceWith(Object.assign(document.createElement('span'),{textContent:'AL',style:'display:grid;place-items:center;width:100%;height:100%;background:linear-gradient(135deg,#f97316,#c2410c);color:#fff;font-weight:800;'}))" />
+<body class="min-h-screen antialiased selection:bg-orange-500/30 selection:text-orange-200">
+  <!-- Top Akzentbalken -->
+  <div class="h-1 w-full bg-gradient-to-r from-orange-600 via-amber-400 to-orange-500"></div>
+
+  <div class="mx-auto max-w-[1440px] px-4 py-6 sm:px-6 lg:px-8 space-y-6">
+    <!-- 1. HEADER / TOPBAR -->
+    <header class="flex flex-col gap-4 rounded-2xl border border-al-border bg-al-panel/95 p-4 sm:p-5 lg:flex-row lg:items-center lg:justify-between shadow-lg">
+      <div class="flex items-center gap-3.5">
+        <div id="al-logo-badge" class="relative flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br from-orange-500 to-amber-500 p-[2px] glow-orange transition-transform">
+          <img
+            src="logo.png"
+            alt="Avocado Lagoon Logo"
+            class="h-full w-full rounded-[10px] object-cover bg-al-bg"
+            onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+          />
+          <div style="display:none" class="h-full w-full items-center justify-center rounded-[10px] bg-al-bg text-base font-extrabold tracking-tight text-white">
+            AL
+          </div>
         </div>
         <div>
-          <h1 id="brand-title">Avocado <span class="accent-text">Lagoon</span></h1>
-          <p id="brand-subtitle">Ticket Reselling, Tageskurs-Kalkulation &amp; Inventar</p>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-xl font-extrabold tracking-tight text-white sm:text-2xl">
+              Avocado <span class="text-al-orange">Lagoon</span>
+              <span class="ml-1 rounded-md border border-orange-500/30 bg-orange-500/10 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-al-orangeSoft align-middle">v2</span>
+            </h1>
+            <span id="sync-status-badge" class="rounded-full border border-slate-600/50 bg-slate-800/80 px-2 py-0.5 text-[10px] font-semibold text-slate-300">
+              💾 Lokal
+            </span>
+          </div>
+          <p class="text-xs text-slate-400 sm:text-sm">Ticket Reselling, EZB Tageskurs-Kalkulation &amp; Inventar</p>
         </div>
       </div>
-      <div class="topbar-actions">
-        <div id="live-fx-pill" class="fx-pill" title="Tagesaktueller Referenzkurs">
-          <span class="fx-dot"></span>
-          <span id="live-fx-text">Lade Tageskurs...</span>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <!-- User-Profil-Umschalter -->
+        <div class="flex items-center gap-1.5 rounded-xl border border-al-border bg-al-elev px-2.5 py-1.5" title="User-Account filtern">
+          <span class="text-xs text-slate-400">👤</span>
+          <select id="active-user-select" class="bg-transparent text-xs font-semibold text-white focus:outline-none cursor-pointer">
+            <option value="Alle" class="bg-al-panel text-white">Alle User</option>
+          </select>
+          <button id="open-user-modal-btn" type="button" class="ml-1 rounded-md border border-al-border bg-al-input px-1.5 py-0.5 text-[10px] font-semibold text-slate-300 transition hover:border-al-orange hover:text-white" title="User-Profile verwalten">
+            ⚙
+          </button>
         </div>
-        <button id="export-csv-btn" type="button" class="btn-secondary">CSV Exportieren</button>
+
+        <!-- Spiel-Profil-Umschalter -->
+        <div class="flex items-center gap-1.5 rounded-xl border border-al-border bg-al-elev px-2.5 py-1.5" title="Spiel-Profil filtern">
+          <span class="text-xs text-slate-400">⚽</span>
+          <select id="active-profile-select" class="bg-transparent text-xs font-semibold text-white focus:outline-none cursor-pointer">
+            <option value="Alle" class="bg-al-panel text-white">Alle Spiele</option>
+          </select>
+          <button id="open-profile-modal-btn" type="button" class="ml-1 rounded-md border border-al-border bg-al-input px-1.5 py-0.5 text-[10px] font-semibold text-slate-300 transition hover:border-al-orange hover:text-white" title="Spiel-Profile verwalten">
+            ⚙
+          </button>
+        </div>
+
+        <!-- Sound Toggle + Animations/Sound Test-Buttons -->
+        <div class="flex items-center overflow-hidden rounded-xl border border-al-border bg-al-elev">
+          <button id="sound-toggle-btn" type="button" class="flex items-center gap-1.5 px-2.5 py-2 text-xs font-semibold text-al-ok transition hover:bg-slate-800" title="Casino-Sounds an/aus">
+            <span id="sound-icon">🔊</span>
+            <span id="sound-label">Sound AN</span>
+          </button>
+          <div class="h-5 w-px bg-al-border"></div>
+          <button id="test-sound-listed" type="button" class="px-2 py-2 text-[11px] font-medium text-amber-300 transition hover:bg-slate-800" title="Book of Ra + Gelistet-Chime testen">📖</button>
+          <button id="test-sound-win" type="button" class="px-2 py-2 text-[11px] font-medium text-emerald-300 transition hover:bg-slate-800" title="Delivered Jackpot + Konfetti testen">🎰</button>
+          <button id="test-sound-sell-splash" type="button" class="px-2 py-2 text-[11px] font-medium text-white transition hover:bg-slate-800" title="Verkauft Splash + Jackpot testen">💧</button>
+          <button id="test-sound-sad" type="button" class="px-2 py-2 text-[11px] font-medium text-red-400 transition hover:bg-slate-800" title="Speed GIF + Sad-Trombone testen">🎺</button>
+        </div>
+
+        <!-- Live EZB FX Badge + Refresh -->
+        <div class="flex items-center overflow-hidden rounded-xl border border-al-border bg-al-elev">
+          <button id="open-fx-modal-btn" type="button" class="group flex items-center gap-2 px-3 py-2 text-xs font-medium text-slate-200 transition hover:bg-slate-800/80" title="Wechselkurs & Puffer bearbeiten">
+            <span class="relative flex h-2 w-2">
+              <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-al-ok opacity-75"></span>
+              <span class="relative inline-flex h-2 w-2 rounded-full bg-al-ok"></span>
+            </span>
+            <span class="tabular-nums" id="header-fx-label">1 € = £0.8368</span>
+            <span class="rounded bg-al-input px-1.5 py-0.5 text-[10px] text-slate-400 group-hover:text-al-orangeSoft" id="header-buffer-label">+2.5%</span>
+          </button>
+          <div class="h-5 w-px bg-al-border"></div>
+          <button id="refresh-fx-btn" type="button" class="px-2.5 py-2 text-xs font-bold text-slate-300 transition hover:bg-slate-800 hover:text-al-orangeSoft" title="EZB-Tageskurs neu laden">↻</button>
+        </div>
+
+        <button id="toggle-calc-btn" type="button" class="rounded-xl border border-al-border bg-al-elev px-3 py-2 text-xs font-semibold text-slate-200 transition hover:border-slate-500 hover:bg-slate-800">
+          FX-Rechner
+        </button>
+
+        <button id="export-csv-btn" type="button" class="rounded-xl border border-al-border bg-al-elev px-3 py-2 text-xs font-semibold text-slate-200 transition hover:border-slate-500 hover:bg-slate-800">
+          CSV Export
+        </button>
+
+        <button id="new-ticket-btn" type="button" class="rounded-xl bg-al-orange px-3.5 py-2 text-xs font-bold text-white shadow-md shadow-orange-500/20 transition hover:bg-orange-400 active:scale-[0.98]">
+          + Neues Ticket
+        </button>
       </div>
     </header>
 
-    <section class="panel panel-calc" aria-label="Währungsrechner EUR und GBP">
-      <div class="panel-header">
-        <h2><span class="section-dot"></span>EUR &harr; GBP Tageskurs-Kalkulator</h2>
-        <button id="refresh-fx-btn" type="button" class="btn-ghost" title="Tageskurs neu abrufen">&#8635; Tageskurs aktualisieren</button>
-      </div>
+    <!-- 2. KPI-ÜBERSICHTSKARTEN -->
+    <section class="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-5" id="kpi-grid"></section>
 
-      <div class="calc-split">
-        <div class="form-grid-2">
-          <label class="field">
-            <span>Ticket-Einkauf</span>
-            <div class="money-input-group">
-              <input id="calc-buy-price" type="number" inputmode="decimal" step="any" min="0" placeholder="120" />
-              <select id="calc-buy-currency" class="currency-select" aria-label="Einkaufswährung">
-                <option value="GBP" selected>&pound; GBP</option>
-                <option value="EUR">&euro; EUR</option>
+    <!-- 3. AUFKLAPPBARER EUR/GBP EZB TAGESKURS-KALKULATOR -->
+    <section id="calc-section" class="panel-collapse rounded-2xl border border-al-border bg-al-panel" style="max-height: 0px; opacity: 0; margin-top: 0;">
+      <div class="p-4 sm:p-5">
+        <div class="mb-4 flex items-center justify-between gap-2 flex-wrap">
+          <div class="flex items-center gap-2">
+            <span class="h-2.5 w-2.5 rounded-full bg-al-orange"></span>
+            <h2 class="text-sm font-bold text-white sm:text-base">EUR / GBP EZB Tageskurs-Kalkulator</h2>
+            <span id="calc-rate-source" class="rounded-md border border-orange-500/25 bg-orange-500/10 px-2 py-0.5 text-[11px] font-medium text-al-orangeSoft">EZB wird geladen...</span>
+          </div>
+          <button id="close-calc-btn" type="button" class="text-xs text-slate-400 hover:text-white">Einklappen</button>
+        </div>
+
+        <div class="grid grid-cols-1 gap-4 md:grid-cols-12">
+          <div class="md:col-span-3">
+            <label class="mb-1 block text-xs font-medium text-slate-400">Einkaufspreis</label>
+            <div class="flex">
+              <input id="calc-buy" type="number" step="0.01" value="120" class="w-full rounded-l-xl border border-al-inputBorder bg-al-input px-3 py-2 text-sm text-white tabular-nums focus:border-al-orange focus:outline-none" />
+              <select id="calc-buy-cur" class="rounded-r-xl border border-l-0 border-al-inputBorder bg-al-elev px-2.5 py-2 text-xs font-semibold text-white focus:border-al-orange focus:outline-none">
+                <option value="GBP" selected>GBP £</option>
+                <option value="EUR">EUR €</option>
               </select>
             </div>
-          </label>
+          </div>
 
-          <label class="field">
-            <span>Ziel-Verkauf</span>
-            <div class="money-input-group">
-              <input id="calc-sell-price" type="number" inputmode="decimal" step="any" min="0" placeholder="185" />
-              <select id="calc-sell-currency" class="currency-select" aria-label="Verkaufswährung">
-                <option value="EUR" selected>&euro; EUR</option>
-                <option value="GBP">&pound; GBP</option>
+          <div class="md:col-span-3">
+            <label class="mb-1 block text-xs font-medium text-slate-400">Verkaufspreis</label>
+            <div class="flex">
+              <input id="calc-sell" type="number" step="0.01" value="185" class="w-full rounded-l-xl border border-al-inputBorder bg-al-input px-3 py-2 text-sm text-white tabular-nums focus:border-al-orange focus:outline-none" />
+              <select id="calc-sell-cur" class="rounded-r-xl border border-l-0 border-al-inputBorder bg-al-elev px-2.5 py-2 text-xs font-semibold text-white focus:border-al-orange focus:outline-none">
+                <option value="EUR" selected>EUR €</option>
+                <option value="GBP">GBP £</option>
               </select>
             </div>
-          </label>
+          </div>
 
-          <label class="field">
-            <span>Kurs-Datum (Tageskurs)</span>
-            <input id="calc-fx-date" type="date" />
-          </label>
+          <div class="md:col-span-2">
+            <label class="mb-1 block text-xs font-medium text-slate-400">Kurs-Datum</label>
+            <input id="calc-fx-date" type="date" class="w-full rounded-xl border border-al-inputBorder bg-al-input px-3 py-2 text-sm text-white tabular-nums focus:border-al-orange focus:outline-none" />
+          </div>
 
-          <label class="field">
-            <span>FX / Gebühren-Puffer (%)</span>
-            <div class="money-input-group">
-              <input id="fx-buffer" type="number" inputmode="decimal" step="any" min="0" placeholder="2.5" />
-              <span class="unit-addon">%</span>
-            </div>
-          </label>
+          <div class="md:col-span-2">
+            <label class="mb-1 block text-xs font-medium text-slate-400">Kurs (1 € = £...)</label>
+            <input id="calc-rate" type="number" step="0.0001" value="0.8368" class="w-full rounded-xl border border-al-inputBorder bg-al-input px-3 py-2 text-sm text-white tabular-nums focus:border-al-orange focus:outline-none" />
+          </div>
 
-          <label class="field field-span-2">
-            <span>Aktiver Kurs (1 EUR = ? GBP &mdash; automatisch vom gewählten Tag)</span>
-            <div class="money-input-group">
-              <input id="fx-rate" type="number" inputmode="decimal" step="any" min="0.0001" placeholder="0.8368" />
-              <span id="calc-rate-source" class="unit-addon unit-addon-wide">Tageskurs</span>
-            </div>
-          </label>
-        </div>
-
-        <div id="fx-output" class="result-box"></div>
-      </div>
-    </section>
-
-    <section class="panel" aria-label="Neues Ticket hinzufügen">
-      <div class="panel-header">
-        <h2 id="form-heading"><span class="section-dot"></span>Neues Ticket ins Inventar</h2>
-        <span id="ticket-fx-hint" class="muted-hint"></span>
-      </div>
-
-      <form id="ticket-form" class="ticket-form" autocomplete="off">
-        <div class="field club-field">
-          <label for="tkt-club">Verein (Suche oder 3 Buchstaben, z. B. Ars)</label>
-          <div class="club-input-wrap">
-            <div id="club-logo-preview" class="club-logo-preview" aria-hidden="true"></div>
-            <input id="tkt-club" type="text" placeholder="z. B. Ars, Che, Bay, Real..." required />
-            <div id="club-suggestions" class="club-suggestions" hidden></div>
+          <div class="md:col-span-2">
+            <label class="mb-1 block text-xs font-medium text-slate-400">FX-Puffer (%)</label>
+            <input id="calc-buffer" type="number" step="0.1" value="2.5" class="w-full rounded-xl border border-al-inputBorder bg-al-input px-3 py-2 text-sm text-white tabular-nums focus:border-al-orange focus:outline-none" />
           </div>
         </div>
 
-        <label class="field">
-          <span>Spiel / Fixture</span>
-          <input id="tkt-match" type="text" placeholder="z. B. ARS vs MCI" required />
-        </label>
+        <div class="mt-4 grid grid-cols-2 gap-3 rounded-xl border border-al-border bg-al-elev/70 p-3.5 sm:grid-cols-4">
+          <div>
+            <p class="text-[11px] font-medium uppercase tracking-wider text-slate-400">Einkauf in € (inkl. Puffer)</p>
+            <p id="calc-out-buy" class="mt-0.5 text-base font-bold text-white tabular-nums">€0,00</p>
+            <p id="calc-out-buy-sub" class="text-[11px] text-slate-500 tabular-nums">—</p>
+          </div>
+          <div>
+            <p class="text-[11px] font-medium uppercase tracking-wider text-slate-400">Verkauf in €</p>
+            <p id="calc-out-sell" class="mt-0.5 text-base font-bold text-white tabular-nums">€0,00</p>
+            <p id="calc-out-sell-sub" class="text-[11px] text-slate-500 tabular-nums">—</p>
+          </div>
+          <div>
+            <p class="text-[11px] font-medium uppercase tracking-wider text-slate-400">Brutto-Marge</p>
+            <p id="calc-out-profit" class="mt-0.5 text-base font-bold tabular-nums text-al-ok">€0,00</p>
+          </div>
+          <div>
+            <p class="text-[11px] font-medium uppercase tracking-wider text-slate-400">Marge (%)</p>
+            <p id="calc-out-margin" class="mt-0.5 text-base font-bold tabular-nums text-al-ok">0,0%</p>
+          </div>
+        </div>
+      </div>
+    </section>
 
-        <label class="field">
-          <span>Block / Tribüne</span>
-          <input id="tkt-section" type="text" placeholder="z. B. North Bank Upper" />
-        </label>
+    <!-- 4. HAUPTBEREICH: FORMULAR + INVENTAR-TABELLE -->
+    <div class="grid grid-cols-1 gap-6 xl:grid-cols-12">
+      <!-- Formular-Card -->
+      <section id="form-card" class="rounded-2xl border border-al-border bg-al-panel p-5 xl:col-span-4 h-fit">
+        <div class="mb-1 flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="h-2.5 w-2.5 rounded-full bg-al-orange"></span>
+            <h2 id="form-title" class="text-base font-bold text-white">Neues Ticket anlegen</h2>
+          </div>
+          <span id="edit-badge" class="hidden rounded-md border border-sky-500/30 bg-sky-500/10 px-2 py-0.5 text-[11px] font-semibold text-al-sky">Bearbeiten</span>
+        </div>
+        <p id="ticket-fx-hint" class="mb-4 text-[11px] text-slate-400 tabular-nums">Tageskurs wird geladen...</p>
 
-        <label class="field">
-          <span>Datum (für Tageskurs)</span>
-          <input id="tkt-date" type="date" required />
-        </label>
+        <form id="ticket-form" class="space-y-3.5">
+          <div>
+            <div class="mb-1 flex items-center justify-between gap-2">
+              <label for="f-profile" class="block text-xs font-medium text-slate-300">Spiel-Profil *</label>
+              <div class="flex items-center gap-2">
+                <span id="detected-club-hint" class="text-[11px] font-medium text-slate-500">Auto-Wappen aktiv</span>
+                <button id="inline-manage-profiles-btn" type="button" class="text-[11px] font-semibold text-al-orangeSoft hover:underline">+ Verwalten</button>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 rounded-xl border border-al-inputBorder bg-al-input px-2.5 py-1.5 focus-within:border-al-orange">
+              <span id="live-club-badge-preview" class="shrink-0"></span>
+              <select id="f-profile" class="w-full cursor-pointer bg-transparent py-0.5 text-sm font-medium text-white focus:outline-none"></select>
+            </div>
+          </div>
 
-        <label class="field">
-          <span>Einkauf</span>
-          <div class="money-input-group">
-            <input id="tkt-buy-amount" type="number" inputmode="decimal" step="any" min="0" placeholder="115" required />
-            <select id="tkt-buy-currency" class="currency-select" aria-label="Ticket Einkaufswährung">
-              <option value="GBP" selected>&pound; GBP</option>
-              <option value="EUR">&euro; EUR</option>
+          <div>
+            <div class="mb-1 flex items-center justify-between">
+              <label for="f-user" class="block text-xs font-medium text-slate-300">User-Profil *</label>
+              <button id="inline-manage-users-btn" type="button" class="text-[11px] font-semibold text-al-orangeSoft hover:underline">+ Verwalten</button>
+            </div>
+            <select id="f-user" class="w-full rounded-xl border border-al-inputBorder bg-al-input px-3 py-2 text-sm text-white focus:border-al-orange focus:outline-none"></select>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="f-section" class="mb-1 block text-xs font-medium text-slate-300">Block / Sektion</label>
+              <input id="f-section" type="text" placeholder="z. B. Clock End Lower" class="w-full rounded-xl border border-al-inputBorder bg-al-input px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-al-orange focus:outline-none" />
+            </div>
+            <div>
+              <label for="f-date" class="mb-1 block text-xs font-medium text-slate-300">Datum (FX-Kurs)</label>
+              <input id="f-date" type="date" class="w-full rounded-xl border border-al-inputBorder bg-al-input px-3 py-2 text-sm text-white tabular-nums focus:border-al-orange focus:outline-none" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="f-buy" class="mb-1 block text-xs font-medium text-slate-300">Einkauf *</label>
+              <div class="flex">
+                <input id="f-buy" type="number" step="0.01" min="0" required placeholder="0.00" class="w-full rounded-l-xl border border-al-inputBorder bg-al-input px-3 py-2 text-sm text-white tabular-nums focus:border-al-orange focus:outline-none" />
+                <select id="f-buy-cur" class="rounded-r-xl border border-l-0 border-al-inputBorder bg-al-elev px-2 py-2 text-xs font-semibold text-white focus:border-al-orange focus:outline-none">
+                  <option value="GBP" selected>£</option>
+                  <option value="EUR">€</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label for="f-sell" class="mb-1 block text-xs font-medium text-slate-300">Verkauf *</label>
+              <div class="flex">
+                <input id="f-sell" type="number" step="0.01" min="0" required placeholder="0.00" class="w-full rounded-l-xl border border-al-inputBorder bg-al-input px-3 py-2 text-sm text-white tabular-nums focus:border-al-orange focus:outline-none" />
+                <select id="f-sell-cur" class="rounded-r-xl border border-l-0 border-al-inputBorder bg-al-elev px-2 py-2 text-xs font-semibold text-white focus:border-al-orange focus:outline-none">
+                  <option value="EUR" selected>€</option>
+                  <option value="GBP">£</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <label for="f-status" class="mb-1 block text-xs font-medium text-slate-300">Status</label>
+            <select id="f-status" class="w-full rounded-xl border border-al-inputBorder bg-al-input px-3 py-2 text-sm text-white focus:border-al-orange focus:outline-none">
+              <option value="Gelistet">Gelistet</option>
+              <option value="Verkauft">Verkauft</option>
+              <option value="Transfer offen">Transfer offen</option>
+              <option value="Delivered">Delivered</option>
+              <option value="Collected/Ban">Collected/Ban</option>
             </select>
           </div>
-        </label>
 
-        <label class="field">
-          <span>Verkauf</span>
-          <div class="money-input-group">
-            <input id="tkt-sell-amount" type="number" inputmode="decimal" step="any" min="0" placeholder="185" required />
-            <select id="tkt-sell-currency" class="currency-select" aria-label="Ticket Verkaufswährung">
-              <option value="EUR" selected>&euro; EUR</option>
-              <option value="GBP">&pound; GBP</option>
+          <div class="grid grid-cols-2 gap-3">
+            <label class="flex cursor-pointer items-center gap-2 rounded-xl border border-al-inputBorder bg-al-input px-3 py-2 text-xs font-medium text-slate-200 hover:border-slate-500">
+              <input id="f-delivered" type="checkbox" class="h-4 w-4 rounded accent-orange-500" />
+              <span>Delivered ✅</span>
+            </label>
+            <label class="flex cursor-pointer items-center gap-2 rounded-xl border border-al-inputBorder bg-al-input px-3 py-2 text-xs font-medium text-slate-200 hover:border-slate-500">
+              <input id="f-payment" type="checkbox" class="h-4 w-4 rounded accent-emerald-500" />
+              <span>Payment Bezahlt 💸</span>
+            </label>
+          </div>
+
+          <div>
+            <label for="f-note" class="mb-1 block text-xs font-medium text-slate-300">Notiz (optional)</label>
+            <input id="f-note" type="text" placeholder="z. B. StubHub Order #12345 / WhatsApp" class="w-full rounded-xl border border-al-inputBorder bg-al-input px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-al-orange focus:outline-none" />
+          </div>
+
+          <div class="flex gap-2 pt-1">
+            <button id="submit-ticket-btn" type="submit" class="w-full rounded-xl bg-al-orange px-4 py-2.5 text-sm font-bold text-white shadow-md shadow-orange-500/20 transition hover:bg-orange-400">
+              Ticket listen
+            </button>
+            <button id="cancel-edit-btn" type="button" class="hidden rounded-xl border border-al-border bg-al-elev px-4 py-2.5 text-sm font-semibold text-slate-300 transition hover:bg-slate-800">
+              Abbrechen
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Inventar-Tabelle mit Suche, Filtern & Sortierung -->
+      <section class="flex flex-col rounded-2xl border border-al-border bg-al-panel p-5 xl:col-span-8">
+        <div class="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div class="flex items-center gap-2">
+            <span class="h-2.5 w-2.5 rounded-full bg-al-orange"></span>
+            <h2 class="text-base font-bold text-white">Ticket-Inventar</h2>
+            <span id="visible-count-badge" class="rounded-full bg-al-elev px-2 py-0.5 text-xs font-semibold text-slate-300 tabular-nums">0</span>
+          </div>
+
+          <div class="flex flex-col gap-2 sm:flex-row sm:items-center">
+            <input id="search-input" type="search" placeholder="Suche Spiel, Block, User, Notiz..." class="w-full rounded-xl border border-al-inputBorder bg-al-input px-3 py-1.5 text-xs text-white placeholder-slate-500 focus:border-al-orange focus:outline-none sm:w-56" />
+            <select id="sort-select" class="rounded-xl border border-al-inputBorder bg-al-input px-3 py-1.5 text-xs font-medium text-white focus:border-al-orange focus:outline-none">
+              <option value="newest">Sort: Neueste zuerst</option>
+              <option value="profit-desc">Sort: Höchster Gewinn</option>
+              <option value="profit-asc">Sort: Niedrigster Gewinn</option>
+              <option value="date-asc">Sort: Datum aufsteigend</option>
             </select>
           </div>
-        </label>
-
-        <label class="field">
-          <span>Status</span>
-          <select id="tkt-status">
-            <option value="Gelistet">Gelistet</option>
-            <option value="Transfer offen">Transfer offen</option>
-            <option value="Delivered">Delivered</option>
-            <option value="Collected/Ban">Collected/Ban</option>
-          </select>
-        </label>
-
-        <div class="form-actions">
-          <button id="submit-btn" type="submit" class="btn-primary">Ticket listen</button>
-          <button id="cancel-edit-btn" type="button" class="btn-secondary" hidden>Abbrechen</button>
         </div>
-      </form>
-    </section>
 
-    <section class="panel" aria-label="Ticket-Inventar und Marge">
-      <div class="panel-header">
-        <h2><span class="section-dot"></span>Ticket-Inventar &amp; Marge</h2>
-        <div id="inventory-summary" class="summary-bar"></div>
-      </div>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Verein</th>
-              <th>Spiel</th>
-              <th>Block</th>
-              <th>Datum &amp; Kurs</th>
-              <th>Einkauf</th>
-              <th>Einkauf (&euro; inkl. Puffer)</th>
-              <th>Verkauf</th>
-              <th>Marge</th>
-              <th>Status</th>
-              <th>Aktionen</th>
-            </tr>
-          </thead>
-          <tbody id="inventory-tbody"></tbody>
-        </table>
-      </div>
-    </section>
+        <!-- Status-Filter-Pills -->
+        <div class="mb-4 flex flex-wrap gap-1.5" id="status-filter-pills"></div>
+
+        <!-- Kompakte Tabelle + Sticky Aktion-Spalte rechts -->
+        <div class="custom-scrollbar -mx-5 overflow-x-auto px-5">
+          <table class="w-full border-collapse text-left text-xs">
+            <thead>
+              <tr class="border-b border-al-border text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                <th class="pb-2.5 pr-2">Spiel</th>
+                <th class="pb-2.5 pr-2">Block / Datum</th>
+                <th class="pb-2.5 pr-2 text-right">EK</th>
+                <th class="pb-2.5 pr-2 text-right">VK</th>
+                <th class="pb-2.5 pr-2 text-right">Marge</th>
+                <th class="pb-2.5 pr-2">Status</th>
+                <th class="pb-2.5 pr-1.5 text-center">Deliv.</th>
+                <th class="pb-2.5 pr-1.5 text-center">Pay</th>
+                <th class="sticky right-0 bg-al-panel pb-2.5 pl-2 text-right shadow-[-8px_0_12px_-6px_rgba(0,0,0,0.55)]">Aktion</th>
+              </tr>
+            </thead>
+            <tbody id="inventory-tbody" class="divide-y divide-al-border/70"></tbody>
+          </table>
+        </div>
+
+        <div id="empty-state" class="hidden py-12 text-center">
+          <p class="text-sm font-medium text-slate-300">Keine Tickets für diesen Filter gefunden.</p>
+          <p class="mt-1 text-xs text-slate-500">Passe deine Suche oder Profile an oder lege links ein neues Ticket an.</p>
+        </div>
+      </section>
+    </div>
   </div>
 
-  <!-- Animations-Overlay für Book of Ra, grüne Zahlen & Collected/Ban Speed GIF -->
+  <!-- FX Modal -->
+  <div id="fx-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
+    <div class="w-full max-w-sm rounded-2xl border border-al-border bg-al-panel p-5 shadow-2xl">
+      <h3 class="text-base font-bold text-white">Wechselkurs &amp; Puffer anpassen</h3>
+      <p class="mt-0.5 text-xs text-slate-400">Standard-Referenzkurs &amp; FX-Puffer für GBP-Tickets.</p>
+
+      <div class="mt-4 space-y-3">
+        <div>
+          <label for="modal-rate" class="mb-1 block text-xs font-medium text-slate-300">Kurs (1 € = £...)</label>
+          <input id="modal-rate" type="number" step="0.0001" class="w-full rounded-xl border border-al-inputBorder bg-al-input px-3 py-2 text-sm text-white tabular-nums focus:border-al-orange focus:outline-none" />
+        </div>
+        <div>
+          <label for="modal-buffer" class="mb-1 block text-xs font-medium text-slate-300">FX-Puffer (%)</label>
+          <input id="modal-buffer" type="number" step="0.1" class="w-full rounded-xl border border-al-inputBorder bg-al-input px-3 py-2 text-sm text-white tabular-nums focus:border-al-orange focus:outline-none" />
+        </div>
+      </div>
+
+      <div class="mt-5 flex justify-end gap-2">
+        <button id="modal-cancel-btn" type="button" class="rounded-xl border border-al-border bg-al-elev px-4 py-2 text-xs font-semibold text-slate-300 hover:text-white">Abbrechen</button>
+        <button id="modal-save-btn" type="button" class="rounded-xl bg-al-orange px-4 py-2 text-xs font-bold text-white hover:bg-orange-400">Speichern</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Spiel-Profile verwalten Modal -->
+  <div id="profile-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
+    <div class="w-full max-w-md rounded-2xl border border-al-border bg-al-panel p-5 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold text-white">Spiel-Profile verwalten</h3>
+          <p class="mt-0.5 text-xs text-slate-400">Der erstgenannte Verein bestimmt automatisch das echte Wappen.</p>
+        </div>
+        <button id="profile-modal-close-btn" type="button" class="rounded-lg border border-al-border bg-al-elev px-2.5 py-1 text-xs text-slate-300 hover:text-white">✕</button>
+      </div>
+
+      <form id="add-profile-form" class="mt-4 flex gap-2">
+        <input id="new-profile-input" type="text" required placeholder="z. B. Arsenal vs. Ipswich" class="w-full rounded-xl border border-al-inputBorder bg-al-input px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-al-orange focus:outline-none" />
+        <button type="submit" class="shrink-0 rounded-xl bg-al-orange px-4 py-2 text-xs font-bold text-white transition hover:bg-orange-400">
+          + Add
+        </button>
+      </form>
+
+      <div id="profile-manage-list" class="mt-4 max-h-64 space-y-2 overflow-y-auto custom-scrollbar pr-1"></div>
+
+      <div class="mt-5 flex justify-end">
+        <button id="profile-modal-done-btn" type="button" class="rounded-xl border border-al-border bg-al-elev px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800">Fertig</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- User-Profile verwalten Modal -->
+  <div id="user-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
+    <div class="w-full max-w-md rounded-2xl border border-al-border bg-al-panel p-5 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold text-white">User-Profile verwalten</h3>
+          <p class="mt-0.5 text-xs text-slate-400">Lege eigene Accounts an, benenne sie um oder lösche sie.</p>
+        </div>
+        <button id="user-modal-close-btn" type="button" class="rounded-lg border border-al-border bg-al-elev px-2.5 py-1 text-xs text-slate-300 hover:text-white">✕</button>
+      </div>
+
+      <form id="add-user-form" class="mt-4 flex gap-2">
+        <input id="new-user-input" type="text" required placeholder="z. B. Malik Main" class="w-full rounded-xl border border-al-inputBorder bg-al-input px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-al-orange focus:outline-none" />
+        <button type="submit" class="shrink-0 rounded-xl bg-al-orange px-4 py-2 text-xs font-bold text-white transition hover:bg-orange-400">
+          + Add
+        </button>
+      </form>
+
+      <div id="user-manage-list" class="mt-4 max-h-64 space-y-2 overflow-y-auto custom-scrollbar pr-1"></div>
+
+      <div class="mt-5 flex justify-end">
+        <button id="user-modal-done-btn" type="button" class="rounded-xl border border-al-border bg-al-elev px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800">Fertig</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Original Animations-Stage (Book of Ra, Grüne Zahl, Speed GIF Ban) -->
   <div id="fx-stage" class="fx-stage" aria-live="polite"></div>
 
-  <script type="module" src="js/app.js"></script>
+  <!-- Toast Benachrichtigung -->
+  <div id="toast-container" class="pointer-events-none fixed bottom-5 right-5 z-50 flex flex-col gap-2"></div>
+
+  <script type="module">
+    // =========================================================================
+    // 1. KONFIGURATION & STORAGE KEYS (aus config.js + v2)
+    // =========================================================================
+    const STORAGE_KEY = 'avocado_lagoon_v2_merged_tickets';
+    const FX_CACHE_KEY = 'avocado_lagoon_fx_cache_v2';
+    const FX_SETTINGS_KEY = 'avocado_lagoon_v2_fx_settings';
+    const SOUND_KEY = 'avocado_lagoon_v2_sound_enabled';
+    const PROFILES_KEY = 'avocado_lagoon_v2_profiles';
+    const USERS_KEY = 'avocado_lagoon_v2_users';
+
+    const STATUSES = ['Gelistet', 'Verkauft', 'Transfer offen', 'Delivered', 'Collected/Ban'];
+    const FALLBACK_EUR_TO_GBP = 0.8368;
+    const DEFAULT_BUFFER_PCT = 2.5;
+
+    const SPEED_BAN_GIFS = [
+      'https://media.tenor.com/STHcdF9OdeYAAAAC/my-mom-is-kinda-homeless.gif',
+      'https://media1.tenor.com/m/glzfrXj8H4YAAAAC/speed-try-not-to-laugh-speed-dont-laugh.gif'
+    ];
+
+    const DEFAULT_PROFILES = [
+      'Arsenal vs. Chelsea',
+      'Chelsea vs. Tottenham',
+      'Arsenal vs. Ipswich',
+      'Liverpool vs. Man City'
+    ];
+
+    const DEFAULT_USERS = ['Malik Main', 'Partner Account'];
+
+    // =========================================================================
+    // 2. ECHTE VEREINSWAPPEN & WELTWEITE ESPN-SUCHE (aus clubs.js)
+    // =========================================================================
+    const BUILTIN_CLUBS = [
+      { name: 'Arsenal FC', codes: ['ARS', 'GUN', 'ARSENAL'], league: 'Premier League', color: '#ef4444', logo: 'https://ssl.gstatic.com/onebox/media/sports/logos/optimized/4us2nCgl6kgZc0t3hpW75Q_500x500.png' },
+      { name: 'Chelsea FC', codes: ['CHE', 'CFC', 'CHELSEA'], league: 'Premier League', color: '#2563eb', logo: 'https://ssl.gstatic.com/onebox/media/sports/logos/optimized/fhBITrIlbQxhVB6IjxUO6Q_500x500.png' },
+      { name: 'Tottenham Hotspur', codes: ['TOT', 'SPU', 'THS', 'SPURS', 'TOTTENHAM'], league: 'Premier League', color: '#132257', logo: 'https://ssl.gstatic.com/onebox/media/sports/logos/optimized/k3Q_mKE98Dnohrcea0JFgQ_500x500.png' },
+      { name: 'Liverpool FC', codes: ['LIV', 'LFC', 'LIVERPOOL'], league: 'Premier League', color: '#dc2626', logo: 'https://ssl.gstatic.com/onebox/media/sports/logos/optimized/nGfV05dipbAc7zzojivKew_500x500.png' },
+      { name: 'Manchester City', codes: ['MCI', 'CIT', 'MAN CITY'], league: 'Premier League', color: '#38bdf8', logo: 'https://ssl.gstatic.com/onebox/media/sports/logos/optimized/z44l-a0W1v5FmgPnemV6Xw_500x500.png' },
+      { name: 'Manchester United', codes: ['MUN', 'UTD', 'MUFC', 'MAN UNITED', 'MAN UTD'], league: 'Premier League', color: '#b91c1c', logo: 'https://ssl.gstatic.com/onebox/media/sports/logos/optimized/udQ6ns69PctCv143h-GeYw_500x500.png' },
+      { name: 'Newcastle United', codes: ['NEW', 'NUF', 'NEWCASTLE'], league: 'Premier League', color: '#241F20', logo: 'https://ssl.gstatic.com/onebox/media/sports/logos/optimized/96CcNNQ0AYDAbssP0V9LuQ_500x500.png' },
+      { name: 'Aston Villa', codes: ['AVL', 'AST', 'VIL', 'VILLA'], league: 'Premier League', color: '#7c2d12', logo: 'https://ssl.gstatic.com/onebox/media/sports/logos/optimized/uyNNelfnFvCEnsLrUL-j2Q_500x500.png' },
+      { name: 'Brighton & Hove Albion', codes: ['BHA', 'BRI', 'BRIGHTON'], league: 'Premier League', color: '#0284c7', logo: 'https://ssl.gstatic.com/onebox/media/sports/logos/optimized/EKIe0e-ZIphOcfQAwsuEEQ_500x500.png' },
+      { name: 'West Ham United', codes: ['WHU', 'WES', 'WEST HAM'], league: 'Premier League', color: '#881337', logo: 'https://ssl.gstatic.com/onebox/media/sports/logos/optimized/bXkiyIzsbDip3x2FFcUU3A_500x500.png' },
+      { name: 'Crystal Palace', codes: ['CRY', 'PAL', 'PALACE'], league: 'Premier League', color: '#1d4ed8', logo: 'https://ssl.gstatic.com/onebox/media/sports/logos/optimized/8piQOzndGmApKYTcvyN9vA_500x500.png' },
+      { name: 'Brentford FC', codes: ['BRE', 'BFC', 'BRENTFORD'], league: 'Premier League', color: '#dc2626', logo: 'https://ssl.gstatic.com/onebox/media/sports/logos/optimized/QOUce0WQBYqnkSmN6_TxGA_500x500.png' },
+      { name: 'Fulham FC', codes: ['FUL', 'FFC', 'FULHAM'], league: 'Premier League', color: '#111827', logo: 'https://ssl.gstatic.com/onebox/media/sports/logos/optimized/Gh7_5p3n364p4vxeM8FhNg_500x500.png' },
+      { name: 'Everton FC', codes: ['EVE', 'EFC', 'EVERTON'], league: 'Premier League', color: '#1e40af', logo: 'https://ssl.gstatic.com/onebox/media/sports/logos/optimized/C3J47ea36cMBc4XPbp9aaA_500x500.png' },
+      { name: 'Nottingham Forest', codes: ['NFO', 'NOT', 'FOR', 'FOREST'], league: 'Premier League', color: '#dc2626', logo: 'https://ssl.gstatic.com/onebox/media/sports/logos/optimized/Zr6FbE-8pDH7UBpWCO8U9A_500x500.png' },
+      { name: 'AFC Bournemouth', codes: ['BOU', 'AFB', 'BOURNEMOUTH'], league: 'Premier League', color: '#b91c1c', logo: 'https://ssl.gstatic.com/onebox/media/sports/logos/optimized/IcOt-hrK04B-RlRwI3R0yA_500x500.png' },
+      { name: 'Leeds United', codes: ['LEE', 'LUF', 'LEEDS'], league: 'England', color: '#1D428A', logo: 'https://ssl.gstatic.com/onebox/media/sports/logos/optimized/5dqfOKpjjW6EwTAx_FysKQ_500x500.png' },
+      { name: 'Sunderland AFC', codes: ['SUN', 'SAF', 'SUNDERLAND'], league: 'England', color: '#dc2626', logo: 'https://ssl.gstatic.com/onebox/media/sports/logos/optimized/CQFeTfHrtxqgr3VKWtTwfA_500x500.png' },
+      { name: 'Ipswich Town', codes: ['IPS', 'ITF', 'IPSWICH'], league: 'England', color: '#2563eb', logo: 'https://ssl.gstatic.com/onebox/media/sports/logos/optimized/56vquJBk5U16Dng7txLXCw_500x500.png' },
+      { name: 'Southampton FC', codes: ['SOU', 'SFC', 'SOUTHAMPTON'], league: 'England', color: '#dc2626', logo: 'https://ssl.gstatic.com/onebox/media/sports/logos/optimized/ZD8Y0icSEYFu49wMl_nf4w_500x500.png' },
+      { name: 'Coventry City', codes: ['COV', 'COVENTRY'], league: 'England', color: '#38bdf8', logo: 'https://ssl.gstatic.com/onebox/media/sports/logos/optimized/KHpmY4tIwqiutl8Cfl0MAw_500x500.png' },
+      { name: 'Hull City', codes: ['HUL', 'HULL'], league: 'England', color: '#f59e0b', logo: 'https://ssl.gstatic.com/onebox/media/sports/logos/optimized/riiyZbb1JHuFQgZ3831jUQ_500x500.png' },
+      { name: 'Birmingham City', codes: ['BIR', 'BIRMINGHAM'], league: 'England', color: '#2563eb', logo: 'https://ssl.gstatic.com/onebox/media/sports/logos/optimized/vZkXVHm56WFEs_I5q9OnJQ_500x500.png' },
+      { name: 'FC Bayern München', codes: ['BAY', 'FCB', 'BMU', 'BAYERN'], league: 'Bundesliga', color: '#dc2626', logo: 'https://ssl.gstatic.com/onebox/media/sports/logos/optimized/-_cmntP5q_pHL7g5LfkRiw_500x500.png' },
+      { name: 'Borussia Dortmund', codes: ['BVB', 'DOR', 'BOR', 'DORTMUND'], league: 'Bundesliga', color: '#eab308', logo: 'https://ssl.gstatic.com/onebox/media/sports/logos/optimized/FZnTSH2rbHFos4BnlWAItw_500x500.png' },
+      { name: 'Real Madrid', codes: ['RMA', 'REA', 'MAD', 'REAL MADRID'], league: 'La Liga', color: '#00529F', logo: 'https://ssl.gstatic.com/onebox/media/sports/logos/optimized/Th4fAVAZeCJWRcKoLW7koA_500x500.png' },
+      { name: 'FC Barcelona', codes: ['BAR', 'BARCA', 'BARCELONA'], league: 'La Liga', color: '#1d4ed8', logo: 'https://ssl.gstatic.com/onebox/media/sports/logos/optimized/paYnEE8hcrP96neHRNofhQ_500x500.png' },
+      { name: 'Real Betis', codes: ['BET', 'RBB', 'BETIS'], league: 'La Liga', color: '#16a34a', logo: 'https://ssl.gstatic.com/onebox/media/sports/logos/optimized/XDClkrMKtkm3UTP2YKN6oQ_500x500.png' },
+      { name: 'Paris Saint-Germain', codes: ['PSG', 'PAR', 'PARIS'], league: 'Ligue 1', color: '#1e3a8a', logo: 'https://ssl.gstatic.com/onebox/media/sports/logos/optimized/mcpMspef1hwHwi9qrfp4YQ_500x500.png' },
+      { name: 'Olympique Lyon', codes: ['LYO', 'OLY', 'LYON'], league: 'Ligue 1', color: '#2563eb', logo: 'https://ssl.gstatic.com/onebox/media/sports/logos/optimized/SrKK55dUkCxe4mJsyshfCg_500x500.png' },
+      { name: 'LOSC Lille', codes: ['LIL', 'LOS', 'LILLE'], league: 'Ligue 1', color: '#dc2626', logo: 'https://ssl.gstatic.com/onebox/media/sports/logos/optimized/D2AQe8qoyPIP4K8MzLvwuA_500x500.png' },
+      { name: 'Inter Mailand', codes: ['INT', 'MIL', 'INTER'], league: 'Serie A', color: '#1d4ed8', logo: 'https://ssl.gstatic.com/onebox/media/sports/logos/optimized/gpWqqaYc9yESzfkfspryoA_500x500.png' },
+      { name: 'SSC Neapel', codes: ['NAP', 'NEA', 'NAPOLI', 'NEAPEL'], league: 'Serie A', color: '#0ea5e9', logo: 'https://ssl.gstatic.com/onebox/media/sports/logos/optimized/ueX_32AIja-hLmJSHpUuFg_500x500.png' },
+      { name: 'Benfica Lissabon', codes: ['BEN', 'SLB', 'BENFICA'], league: 'Primeira Liga', color: '#dc2626', logo: 'https://ssl.gstatic.com/onebox/media/sports/logos/optimized/nFwABZ-4n_A3BGXT9A7Adg_500x500.png' },
+      { name: 'Slavia Prag', codes: ['SLA', 'PRG', 'SLAVIA'], league: 'Europa', color: '#dc2626', logo: 'https://ssl.gstatic.com/onebox/media/sports/logos/optimized/gfoznySB_HVFREKTmomtlg_500x500.png' },
+      { name: 'Colo Colo', codes: ['COL', 'COLO', 'COLO COLO'], league: 'Chile', color: '#111827', logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/2741.png' }
+    ];
+
+    const remoteClubCache = new Map();
+    const pendingRemoteLookups = new Set();
+
+    function normalizeStr(str) {
+      return String(str || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .trim();
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function extractFirstClubName(profileOrMatch) {
+      if (!profileOrMatch) return '';
+      const parts = String(profileOrMatch).split(/\s+(?:vs\.?|v\.?|-|–|—|:|\/)\s+/i);
+      return (parts[0] || profileOrMatch).trim();
+    }
+
+    function getClubInitials(name) {
+      const clean = String(name || '').trim();
+      if (!clean) return '?';
+      const words = clean.split(/\s+/).filter((w) => !['fc', 'afc', 'sc', 'cf', 'ac', 'sv', '1.'].includes(w.toLowerCase()));
+      const base = words[0] || clean;
+      return base.slice(0, 3).toUpperCase();
+    }
+
+    function resolveClubFromText(text) {
+      const first = extractFirstClubName(text);
+      const q = normalizeStr(first);
+      if (!q) return { name: 'Unbekannt', code: '?', color: '#273145', logo: '', found: false };
+
+      // 1. Lokale Built-in Liste prüfen
+      const q3 = q.slice(0, 3);
+      let best = null;
+      let bestScore = 0;
+      for (const club of BUILTIN_CLUBS) {
+        const normName = normalizeStr(club.name);
+        const words = normName.split(/\s+/);
+        const codes = (club.codes || []).map(normalizeStr);
+        let score = 0;
+        if (codes.includes(q)) score = 100;
+        else if (q.length >= 3 && codes.includes(q3)) score = 95;
+        else if (normName.startsWith(q)) score = 90;
+        else if (words.some((w) => w.startsWith(q))) score = 82;
+        else if (q.length >= 3 && words.some((w) => w.startsWith(q3))) score = 70;
+        else if (normName.includes(q)) score = 60;
+        if (score > bestScore) {
+          bestScore = score;
+          best = club;
+        }
+      }
+      if (best) return { ...best, code: getClubInitials(best.name), found: true };
+
+      // 2. Remote Cache prüfen (ESPN)
+      if (remoteClubCache.has(q)) {
+        const hit = remoteClubCache.get(q);
+        if (hit) return { ...hit, code: getClubInitials(hit.name), found: true };
+      } else if (q.length >= 3 && !pendingRemoteLookups.has(q)) {
+        pendingRemoteLookups.add(q);
+        fetchClubFromEspn(first, q);
+      }
+
+      return { name: first, code: getClubInitials(first), color: '#f97316', logo: '', found: false };
+    }
+
+    async function fetchClubFromEspn(rawName, cacheKey) {
+      try {
+        const url = `https://site.web.api.espn.com/apis/common/v3/search?region=us&lang=en&query=${encodeURIComponent(rawName)}&limit=3&type=team&sport=soccer`;
+        const res = await fetch(url);
+        if (res.ok) {
+          const data = await res.json();
+          const item = Array.isArray(data?.items) ? data.items.find((i) => i?.displayName) : null;
+          if (item) {
+            const logo = item.image || (item.id ? `https://a.espncdn.com/i/teamlogos/soccer/500/${item.id}.png` : '');
+            remoteClubCache.set(cacheKey, { name: item.displayName, logo, color: '#273145' });
+            updateLiveProfilePreview();
+            renderTable();
+            return;
+          }
+        }
+        remoteClubCache.set(cacheKey, null);
+      } catch {
+        remoteClubCache.set(cacheKey, null);
+      } finally {
+        pendingRemoteLookups.delete(cacheKey);
+      }
+    }
+
+    function renderClubBadgeHtml(profileOrMatch, sizeClass = 'h-7 w-7 text-[9px]', explicitLogo = '') {
+      const club = resolveClubFromText(profileOrMatch);
+      const logoUrl = explicitLogo || club.logo;
+      const safeName = escapeHtml(club.name);
+      const initials = escapeHtml(club.code || getClubInitials(club.name));
+      const bg = club.color || '#273145';
+
+      if (logoUrl) {
+        return `
+          <span class="club-crest-wrap ${sizeClass}" title="${safeName}">
+            <img
+              class="club-crest-img"
+              src="${escapeHtml(logoUrl)}"
+              alt="${safeName}"
+              loading="lazy"
+              onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='grid';"
+            />
+            <span class="club-crest-fallback text-white" style="display:none; background-color:${bg};">${initials}</span>
+          </span>
+        `;
+      }
+      return `
+        <span class="club-crest-wrap ${sizeClass}" title="${safeName}">
+          <span class="club-crest-fallback text-white" style="background-color:${bg};">${initials}</span>
+        </span>
+      `;
+    }
+
+    // =========================================================================
+    // 3. EZB TAGESKURS-API (aus fx.js)
+    // =========================================================================
+    function getTodayIso() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function formatDateShort(isoDate) {
+      if (!isoDate || !/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) return isoDate || '—';
+      const [y, m, d] = isoDate.split('-');
+      return `${d}.${m}.${y}`;
+    }
+
+    function readFxCache() {
+      try {
+        const raw = localStorage.getItem(FX_CACHE_KEY);
+        return raw ? JSON.parse(raw) : {};
+      } catch {
+        return {};
+      }
+    }
+
+    function writeFxCache(cache) {
+      try { localStorage.setItem(FX_CACHE_KEY, JSON.stringify(cache)); } catch {}
+    }
+
+    async function fetchDailyEurToGbp(dateStr = '', fallbackRate = FALLBACK_EUR_TO_GBP, forceRefresh = false) {
+      const today = getTodayIso();
+      const requestedDate = dateStr && dateStr <= today ? dateStr : today;
+      const cache = readFxCache();
+
+      if (!forceRefresh && cache[requestedDate] && cache[requestedDate].rate > 0) {
+        return {
+          rate: cache[requestedDate].rate,
+          date: cache[requestedDate].date,
+          source: `EZB ${formatDateShort(cache[requestedDate].date)} (gecacht)`
+        };
+      }
+
+      const isToday = requestedDate === today;
+      const endpoints = isToday
+        ? [
+            'https://api.frankfurter.dev/v2/rate/eur/gbp',
+            'https://api.frankfurter.app/latest?from=EUR&to=GBP'
+          ]
+        : [
+            `https://api.frankfurter.dev/v2/rate/eur/gbp?date=${requestedDate}`,
+            `https://api.frankfurter.app/${requestedDate}?from=EUR&to=GBP`
+          ];
+
+      for (const url of endpoints) {
+        try {
+          const res = await fetch(url);
+          if (!res.ok) continue;
+          const data = await res.json();
+          const rate = typeof data?.rate === 'number' ? data.rate : data?.rates?.GBP;
+          const effectiveDate = data?.date || requestedDate;
+          if (Number.isFinite(rate) && rate > 0) {
+            cache[requestedDate] = { rate, date: effectiveDate };
+            writeFxCache(cache);
+            return {
+              rate,
+              date: effectiveDate,
+              source: `EZB ${formatDateShort(effectiveDate)}`
+            };
+          }
+        } catch {}
+      }
+
+      return {
+        rate: fallbackRate,
+        date: requestedDate,
+        source: 'Offline-Fallback'
+      };
+    }
+
+    function calcEur(amount, currency, eurToGbpRate, bufferPct = 0) {
+      const safeRate = eurToGbpRate > 0 ? eurToGbpRate : FALLBACK_EUR_TO_GBP;
+      const val = Number.isFinite(Number(amount)) ? Number(amount) : 0;
+      if (currency === 'GBP') {
+        const baseEur = val / safeRate;
+        const bufferedEur = baseEur * (1 + Math.max(0, bufferPct) / 100);
+        return { baseEur, bufferedEur };
+      }
+      return { baseEur: val, bufferedEur: val };
+    }
+
+    function calcGbp(amount, currency, eurToGbpRate) {
+      const safeRate = eurToGbpRate > 0 ? eurToGbpRate : FALLBACK_EUR_TO_GBP;
+      const val = Number.isFinite(Number(amount)) ? Number(amount) : 0;
+      return currency === 'GBP' ? val : val * safeRate;
+    }
+
+    function formatMoney(amount, currency = 'EUR') {
+      const value = Number.isFinite(Number(amount)) ? Number(amount) : 0;
+      const locale = currency === 'GBP' ? 'en-GB' : 'de-DE';
+      return new Intl.NumberFormat(locale, {
+        style: 'currency',
+        currency,
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      }).format(value);
+    }
+
+    // =========================================================================
+    // 4. STATE, NORMALISIERUNG & FIREBASE CLOUD SYNC (mit LocalStorage-Fallback)
+    // =========================================================================
+    const todayIso = getTodayIso();
+
+    const DEFAULT_TICKETS = [
+      {
+        id: 'tkt-101',
+        profile: 'Arsenal vs. Chelsea',
+        user: 'Malik Main',
+        section: 'Clock End Lower',
+        date: todayIso,
+        buyAmount: 115,
+        buyCurrency: 'GBP',
+        sellAmount: 185,
+        sellCurrency: 'EUR',
+        fxRate: FALLBACK_EUR_TO_GBP,
+        status: 'Delivered',
+        delivered: true,
+        payment: 'Bezahlt',
+        note: 'StubHub Order #88412',
+        createdAt: Date.now() - 3600000
+      },
+      {
+        id: 'tkt-102',
+        profile: 'Chelsea vs. Tottenham',
+        user: 'Malik Main',
+        section: 'Matthew Harding Stand',
+        date: todayIso,
+        buyAmount: 95,
+        buyCurrency: 'GBP',
+        sellAmount: 155,
+        sellCurrency: 'EUR',
+        fxRate: FALLBACK_EUR_TO_GBP,
+        status: 'Transfer offen',
+        delivered: false,
+        payment: 'Offen',
+        note: 'Kunde per WhatsApp erinnert',
+        createdAt: Date.now() - 7200000
+      },
+      {
+        id: 'tkt-103',
+        profile: 'Arsenal vs. Ipswich',
+        user: 'Partner Account',
+        section: 'Block 112 · Lower',
+        date: todayIso,
+        buyAmount: 90,
+        buyCurrency: 'GBP',
+        sellAmount: 165,
+        sellCurrency: 'EUR',
+        fxRate: FALLBACK_EUR_TO_GBP,
+        status: 'Gelistet',
+        delivered: false,
+        payment: 'Offen',
+        note: 'Viagogo & Ticombo live',
+        createdAt: Date.now() - 10800000
+      }
+    ];
+
+    function loadJson(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        if (raw) return JSON.parse(raw);
+      } catch {}
+      return fallback;
+    }
+
+    function saveJson(key, value) {
+      try { localStorage.setItem(key, JSON.stringify(value)); } catch {}
+    }
+
+    let profiles = loadJson(PROFILES_KEY, [...DEFAULT_PROFILES]);
+    if (!Array.isArray(profiles) || !profiles.length) profiles = [...DEFAULT_PROFILES];
+
+    let users = loadJson(USERS_KEY, [...DEFAULT_USERS]);
+    if (!Array.isArray(users) || !users.length) users = [...DEFAULT_USERS];
+
+    let fxSettings = loadJson(FX_SETTINGS_KEY, { rate: FALLBACK_EUR_TO_GBP, buffer: DEFAULT_BUFFER_PCT, date: todayIso });
+    if (!fxSettings || !(fxSettings.rate > 0)) fxSettings = { rate: FALLBACK_EUR_TO_GBP, buffer: DEFAULT_BUFFER_PCT, date: todayIso };
+
+    let soundEnabled = localStorage.getItem(SOUND_KEY) !== 'false';
+    let activeStatusFilter = 'Alle';
+    let activeProfileFilter = 'Alle';
+    let activeUserFilter = 'Alle';
+    let activeTicketFxRate = fxSettings.rate;
+    let editingId = null;
+    let audioCtx = null;
+
+    function normalizeStatus(rawStatus) {
+      if (rawStatus === 'Geliefert') return 'Delivered';
+      if (rawStatus === 'Storniert') return 'Collected/Ban';
+      if (STATUSES.includes(rawStatus)) return rawStatus;
+      return 'Gelistet';
+    }
+
+    function normalizeTicket(t) {
+      const derivedProfile = t.profile || t.match || (t.club ? `${t.club}` : profiles[0] || DEFAULT_PROFILES[0]);
+      const clubInfo = resolveClubFromText(derivedProfile);
+      const st = normalizeStatus(t.status);
+      return {
+        id: String(t.id || `tkt-${Date.now()}`),
+        profile: derivedProfile,
+        club: t.club || clubInfo.name,
+        clubLogo: t.clubLogo || clubInfo.logo || '',
+        user: t.user || users[0] || DEFAULT_USERS[0],
+        section: t.section || '',
+        date: t.date || todayIso,
+        buyAmount: Number.isFinite(Number(t.buyAmount)) ? Number(t.buyAmount) : (Number(t.buyGbp) || 0),
+        buyCurrency: t.buyCurrency === 'EUR' ? 'EUR' : 'GBP',
+        sellAmount: Number.isFinite(Number(t.sellAmount)) ? Number(t.sellAmount) : (Number(t.sellEur) || 0),
+        sellCurrency: t.sellCurrency === 'GBP' ? 'GBP' : 'EUR',
+        fxRate: Number(t.fxRate) > 0 ? Number(t.fxRate) : fxSettings.rate,
+        status: st,
+        delivered: Boolean(t.delivered) || st === 'Delivered',
+        payment: t.payment === 'Bezahlt' ? 'Bezahlt' : 'Offen',
+        note: t.note || '',
+        createdAt: Number(t.createdAt) || Date.now()
+      };
+    }
+
+    function enrichTicket(ticket) {
+      const norm = normalizeTicket(ticket);
+      const rate = norm.fxRate > 0 ? norm.fxRate : fxSettings.rate;
+      const buyCalc = calcEur(norm.buyAmount, norm.buyCurrency, rate, fxSettings.buffer);
+      const sellCalc = calcEur(norm.sellAmount, norm.sellCurrency, rate, 0);
+      const isBanned = norm.status === 'Collected/Ban';
+      const effectiveSellEur = isBanned ? 0 : sellCalc.baseEur;
+      const profitEur = isBanned ? -buyCalc.bufferedEur : effectiveSellEur - buyCalc.bufferedEur;
+      const marginPct = !isBanned && effectiveSellEur > 0
+        ? (profitEur / effectiveSellEur) * 100
+        : isBanned
+          ? -100
+          : 0;
+
+      return {
+        ...norm,
+        fxRate: rate,
+        buyBaseEur: buyCalc.baseEur,
+        buyBufferedEur: buyCalc.bufferedEur,
+        sellEur: sellCalc.baseEur,
+        effectiveSellEur,
+        profitEur,
+        marginPct,
+        isBanned
+      };
+    }
+
+    let tickets = loadJson(STORAGE_KEY, DEFAULT_TICKETS).map(normalizeTicket);
+
+    // Firebase Sync Layer (dynamischer Import, damit Offline/Preview immer sauber läuft)
+    const FIREBASE_CONFIG = {
+      apiKey: 'AIzaSyC9FI012wwXrNms_FvTG-rWdHjayu2cNWc',
+      authDomain: 'avocado-lagoon.firebaseapp.com',
+      projectId: 'avocado-lagoon',
+      storageBucket: 'avocado-lagoon.firebasestorage.app',
+      messagingSenderId: '811602657393',
+      appId: '1:811602657393:web:a6cc5ea04351c3df905bd0',
+      measurementId: 'G-PH0HDNRXS7'
+    };
+
+    let firebaseApi = null;
+
+    function setSyncBadge(mode) {
+      const el = document.getElementById('sync-status-badge');
+      if (!el) return;
+      if (mode === 'cloud') {
+        el.textContent = '☁️ Firebase Live';
+        el.className = 'rounded-full border border-emerald-500/35 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-semibold text-al-ok';
+      } else {
+        el.textContent = '💾 Lokal';
+        el.className = 'rounded-full border border-slate-600/50 bg-slate-800/80 px-2 py-0.5 text-[10px] font-semibold text-slate-300';
+      }
+    }
+
+    async function initFirebaseSync() {
+      try {
+        const [{ initializeApp }, firestore] = await Promise.all([
+          import('https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js'),
+          import('https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js')
+        ]);
+        const app = initializeApp(FIREBASE_CONFIG);
+        const db = firestore.getFirestore(app);
+        const ticketsRef = firestore.collection(db, 'avocado_tickets');
+        const metaDocRef = firestore.doc(db, 'avocado_meta', 'workspace');
+
+        firebaseApi = {
+          upsertTicket: async (t) => {
+            await firestore.setDoc(firestore.doc(db, 'avocado_tickets', t.id), t);
+          },
+          removeTicket: async (id) => {
+            await firestore.deleteDoc(firestore.doc(db, 'avocado_tickets', id));
+          },
+          saveMeta: async () => {
+            await firestore.setDoc(metaDocRef, { profiles, users, updatedAt: Date.now() }, { merge: true });
+          }
+        };
+
+        firestore.onSnapshot(
+          ticketsRef,
+          (snapshot) => {
+            setSyncBadge('cloud');
+            const cloudItems = [];
+            snapshot.forEach((snap) => cloudItems.push(normalizeTicket({ id: snap.id, ...snap.data() })));
+            if (cloudItems.length > 0) {
+              tickets = cloudItems.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+              // Fehlende Spiel-/User-Profile aus Cloud-Tickets ergänzen
+              let metaChanged = false;
+              tickets.forEach((t) => {
+                if (t.profile && !profiles.includes(t.profile)) {
+                  profiles.push(t.profile);
+                  metaChanged = true;
+                }
+                if (t.user && !users.includes(t.user)) {
+                  users.push(t.user);
+                  metaChanged = true;
+                }
+              });
+              if (metaChanged) {
+                saveJson(PROFILES_KEY, profiles);
+                saveJson(USERS_KEY, users);
+              }
+              saveJson(STORAGE_KEY, tickets);
+              refreshAll();
+            }
+          },
+          () => {
+            firebaseApi = null;
+            setSyncBadge('local');
+          }
+        );
+
+        firestore.onSnapshot(
+          metaDocRef,
+          (snap) => {
+            if (!snap.exists()) return;
+            const data = snap.data();
+            if (Array.isArray(data.profiles) && data.profiles.length) {
+              profiles = data.profiles;
+              saveJson(PROFILES_KEY, profiles);
+            }
+            if (Array.isArray(data.users) && data.users.length) {
+              users = data.users;
+              saveJson(USERS_KEY, users);
+            }
+            refreshAll();
+          },
+          () => {}
+        );
+      } catch {
+        firebaseApi = null;
+        setSyncBadge('local');
+      }
+    }
+
+    async function persistTicket(ticket) {
+      saveJson(STORAGE_KEY, tickets);
+      if (firebaseApi) {
+        try { await firebaseApi.upsertTicket(ticket); } catch {}
+      }
+    }
+
+    async function persistDeleteTicket(id) {
+      saveJson(STORAGE_KEY, tickets);
+      if (firebaseApi) {
+        try { await firebaseApi.removeTicket(id); } catch {}
+      }
+    }
+
+    async function persistMeta() {
+      saveJson(PROFILES_KEY, profiles);
+      saveJson(USERS_KEY, users);
+      if (firebaseApi) {
+        try { await firebaseApi.saveMeta(); } catch {}
+      }
+    }
+
+    // =========================================================================
+    // 5. WEB AUDIO CASINO SOUNDS + ORIGINAL ANIMATIONS (Book of Ra & Speed GIF)
+    // =========================================================================
+    function getAudioCtx() {
+      try {
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (AudioContextClass) audioCtx = new AudioContextClass();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+        return audioCtx;
+      } catch {
+        return null;
+      }
+    }
+
+    function playTone(ctx, freq, startTime, duration, type = 'triangle', gainVal = 0.14) {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, startTime);
+      gain.gain.setValueAtTime(0.0001, startTime);
+      gain.gain.exponentialRampToValueAtTime(gainVal, startTime + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(startTime);
+      osc.stop(startTime + duration + 0.02);
+    }
+
+    function playListedSound() {
+      if (!soundEnabled) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      // Book of Ra mystischer Walzen- & Gold-Chime
+      playTone(ctx, 293.66, now, 0.07, 'square', 0.05);
+      playTone(ctx, 369.99, now + 0.07, 0.07, 'square', 0.05);
+      playTone(ctx, 440.0, now + 0.14, 0.12, 'triangle', 0.11);
+      playTone(ctx, 587.33, now + 0.24, 0.26, 'triangle', 0.13);
+      playTone(ctx, 880.0, now + 0.34, 0.42, 'sine', 0.14);
+    }
+
+    function playJackpotSound() {
+      if (!soundEnabled) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const notes = [523.25, 659.25, 783.99, 1046.5, 1318.51];
+      notes.forEach((freq, i) => {
+        playTone(ctx, freq, now + i * 0.085, 0.28, 'triangle', 0.14);
+        playTone(ctx, freq * 2, now + i * 0.085, 0.2, 'sine', 0.05);
+      });
+      const coinStart = now + 0.45;
+      for (let i = 0; i < 6; i++) {
+        playTone(ctx, 1480 + (i % 3) * 280, coinStart + i * 0.065, 0.16, 'sine', 0.08);
+      }
+      playTone(ctx, 1046.5, now + 0.85, 0.55, 'triangle', 0.11);
+      playTone(ctx, 1318.51, now + 0.85, 0.55, 'sine', 0.08);
+      playTone(ctx, 1567.98, now + 0.85, 0.55, 'sine', 0.08);
+    }
+
+    function playSadSound() {
+      if (!soundEnabled) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const wahs = [
+        { freq: 311.13, time: 0.0, dur: 0.28 },
+        { freq: 293.66, time: 0.3, dur: 0.28 },
+        { freq: 277.18, time: 0.6, dur: 0.28 },
+        { freq: 261.63, time: 0.9, dur: 0.72 }
+      ];
+      wahs.forEach((n, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        const filter = ctx.createBiquadFilter();
+        osc.type = 'sawtooth';
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(950, now + n.time);
+        osc.frequency.setValueAtTime(n.freq, now + n.time);
+        if (idx === 3) osc.frequency.exponentialRampToValueAtTime(220, now + n.time + n.dur);
+        gain.gain.setValueAtTime(0.0001, now + n.time);
+        gain.gain.exponentialRampToValueAtTime(0.11, now + n.time + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + n.time + n.dur);
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + n.time);
+        osc.stop(now + n.time + n.dur + 0.05);
+      });
+    }
+
+    function launchConfetti() {
+      const colors = ['#f97316', '#fbbf24', '#4ade80', '#38bdf8', '#ffffff'];
+      for (let i = 0; i < 36; i++) {
+        const el = document.createElement('div');
+        el.className = 'confetti-piece';
+        el.style.left = `${Math.random() * 100}vw`;
+        el.style.backgroundColor = colors[i % colors.length];
+        el.style.animationDuration = `${1.2 + Math.random() * 1.1}s`;
+        el.style.animationDelay = `${Math.random() * 0.18}s`;
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 2600);
+      }
+    }
+
+    function launchWhiteTearSplash() {
+      const originX = window.innerWidth * 0.5;
+      const originY = window.innerHeight * 0.78;
+      for (let r = 0; r < 2; r++) {
+        const ring = document.createElement('div');
+        ring.className = 'tear-splash-ring';
+        ring.style.left = `${originX}px`;
+        ring.style.top = `${originY}px`;
+        ring.style.animationDelay = `${r * 0.12}s`;
+        document.body.appendChild(ring);
+        setTimeout(() => ring.remove(), 900);
+      }
+      for (let i = 0; i < 34; i++) {
+        const el = document.createElement('div');
+        el.className = 'tear-splash-drop';
+        const size = 14 + Math.random() * 18;
+        const spreadAngle = (Math.random() - 0.5) * Math.PI * 1.15;
+        const power = 170 + Math.random() * 290;
+        const peakX = Math.sin(spreadAngle) * power * 0.85;
+        const peakY = -(Math.cos(spreadAngle) * power * 0.95 + 110);
+        const endX = peakX * 1.45;
+        const endY = 180 + Math.random() * 220;
+        const angleDeg = (spreadAngle * 180) / Math.PI;
+        const dur = 0.95 + Math.random() * 0.65;
+        const delay = Math.random() * 0.14;
+
+        el.style.left = `${originX + (Math.random() - 0.5) * 40}px`;
+        el.style.top = `${originY + (Math.random() - 0.5) * 20}px`;
+        el.style.width = `${size}px`;
+        el.style.height = `${Math.round(size * 1.35)}px`;
+        el.style.setProperty('--peak-x', `${peakX.toFixed(1)}px`);
+        el.style.setProperty('--peak-y', `${peakY.toFixed(1)}px`);
+        el.style.setProperty('--end-x', `${endX.toFixed(1)}px`);
+        el.style.setProperty('--end-y', `${endY.toFixed(1)}px`);
+        el.style.setProperty('--scale', (0.85 + Math.random() * 0.55).toFixed(2));
+        el.style.setProperty('--rot-start', `${angleDeg.toFixed(1)}deg`);
+        el.style.setProperty('--rot-mid', `${(angleDeg * 1.25).toFixed(1)}deg`);
+        el.style.setProperty('--rot-end', `${(angleDeg * 1.6 + 180).toFixed(1)}deg`);
+        el.style.animationDuration = `${dur.toFixed(2)}s`;
+        el.style.animationDelay = `${delay.toFixed(2)}s`;
+        el.innerHTML = `
+          <svg viewBox="0 0 24 32" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="tearGrad-${i}-${Date.now()}" cx="35%" cy="35%" r="65%">
+                <stop offset="0%" stop-color="#ffffff" stop-opacity="1" />
+                <stop offset="70%" stop-color="#f1f5f9" stop-opacity="0.95" />
+                <stop offset="100%" stop-color="#cbd5e1" stop-opacity="0.85" />
+              </radialGradient>
+            </defs>
+            <path d="M12 1 C12 1 2 14 2 21 C2 26.5 6.5 31 12 31 C17.5 31 22 26.5 22 21 C22 14 12 1 12 1 Z" fill="#f8fafc" />
+            <ellipse cx="8.5" cy="18.5" rx="2.2" ry="3.8" fill="#ffffff" opacity="0.9" transform="rotate(-18 8.5 18.5)" />
+          </svg>
+        `;
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), (dur + delay) * 1000 + 120);
+      }
+    }
+
+    function triggerLogoGlow() {
+      const logo = document.getElementById('al-logo-badge');
+      if (!logo) return;
+      logo.classList.remove('animate-logo-glow');
+      void logo.offsetWidth;
+      logo.classList.add('animate-logo-glow');
+    }
+
+    // Original Book of Ra + Speed GIF + Grüne Zahl Stage (aus effects.js)
+    const fxStageEl = document.getElementById('fx-stage');
+    let activeStageTimer = null;
+
+    function clearStage() {
+      if (activeStageTimer) {
+        clearTimeout(activeStageTimer);
+        activeStageTimer = null;
+      }
+      fxStageEl.innerHTML = '';
+    }
+
+    function scheduleStageDismiss(cardEl, durationMs) {
+      const dismiss = () => {
+        if (!cardEl.isConnected) return;
+        cardEl.classList.add('fx-leaving');
+        setTimeout(() => {
+          if (fxStageEl.contains(cardEl)) fxStageEl.innerHTML = '';
+        }, 340);
+      };
+      cardEl.addEventListener('click', dismiss, { once: true });
+      activeStageTimer = setTimeout(dismiss, durationMs);
+    }
+
+    function createBookOfRaSvg() {
+      return `
+        <svg class="fx-ra-book" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs>
+            <linearGradient id="raGold" x1="10" y1="8" x2="70" y2="72" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#fef08a"/>
+              <stop offset="45%" stop-color="#f59e0b"/>
+              <stop offset="100%" stop-color="#b45309"/>
+            </linearGradient>
+          </defs>
+          <rect x="13" y="10" width="54" height="60" rx="7" fill="url(#raGold)" stroke="#fef3c7" stroke-width="2.5"/>
+          <rect x="19" y="16" width="42" height="48" rx="4" fill="#451a03" stroke="#fcd34d" stroke-width="1.8"/>
+          <path d="M40 24 L51 39 L40 54 L29 39 Z" fill="url(#raGold)" stroke="#fef08a" stroke-width="1.5"/>
+          <circle cx="40" cy="39" r="5" fill="#451a03" stroke="#fef08a" stroke-width="1.5"/>
+          <circle cx="40" cy="39" r="2" fill="#fde047"/>
+          <line x1="16" y1="12" x2="16" y2="68" stroke="#78350f" stroke-width="3"/>
+        </svg>
+      `;
+    }
+
+    function spawnGoldenSparks(cardEl) {
+      for (let i = 0; i < 14; i++) {
+        const spark = document.createElement('span');
+        spark.className = 'fx-spark';
+        const angle = (Math.PI * 2 * i) / 14;
+        const dist = 70 + Math.random() * 85;
+        spark.style.left = '50%';
+        spark.style.top = '45%';
+        spark.style.setProperty('--dx', `${Math.cos(angle) * dist}px`);
+        spark.style.setProperty('--dy', `${Math.sin(angle) * dist}px`);
+        cardEl.appendChild(spark);
+      }
+    }
+
+    function triggerFullStatusEffect(enrichedTicket, rowId = null) {
+      if (!enrichedTicket) return;
+      clearStage();
+
+      const status = enrichedTicket.status;
+      const badgeHtml = renderClubBadgeHtml(enrichedTicket.profile, 'h-6 w-6 text-[8px]', enrichedTicket.clubLogo);
+
+      // 1. Collected/Ban -> Speed GIF + rote Verlustzahl + Sad-Trombone + Row Shake
+      if (status === 'Collected/Ban') {
+        playSadSound();
+        const lossAmount = -Math.abs(enrichedTicket.buyBufferedEur || 0);
+        const card = document.createElement('div');
+        card.className = 'fx-card fx-ban-card';
+        card.innerHTML = `
+          <span class="fx-ban-badge">Collected / Ban</span>
+          <img
+            class="fx-speed-gif"
+            src="${SPEED_BAN_GIFS[0]}"
+            alt="Speed schließt die Augen und atmet aus"
+            referrerpolicy="no-referrer"
+          />
+          <div class="fx-number-red tabular-nums">${formatMoney(lossAmount, 'EUR')}</div>
+          <div class="fx-sub-label">${escapeHtml(enrichedTicket.profile)}</div>
+        `;
+        const img = card.querySelector('img');
+        if (img) {
+          img.addEventListener('error', () => {
+            if (img.src !== SPEED_BAN_GIFS[1]) img.src = SPEED_BAN_GIFS[1];
+            else img.remove();
+          });
+        }
+        fxStageEl.appendChild(card);
+        scheduleStageDismiss(card, 3800);
+
+        if (rowId) {
+          setTimeout(() => {
+            const tr = document.querySelector(`tr[data-row-id="${CSS.escape(rowId)}"]`);
+            if (tr) {
+              tr.classList.add('animate-ban');
+              setTimeout(() => tr.classList.remove('animate-ban'), 600);
+            }
+          }, 40);
+        }
+        return;
+      }
+
+      // 2. Gelistet -> Original Book of Ra Reveal + goldene Funken + Book-of-Ra Chime
+      if (status === 'Gelistet') {
+        playListedSound();
+        const displayAmount = enrichedTicket.profitEur >= 0 ? enrichedTicket.profitEur : enrichedTicket.sellEur;
+        const sign = displayAmount >= 0 ? '+' : '';
+        const card = document.createElement('div');
+        card.className = 'fx-card fx-book-of-ra';
+        card.innerHTML = `
+          <div class="fx-ra-rays"></div>
+          <div class="fx-ra-content">
+            ${createBookOfRaSvg()}
+            <div class="fx-ra-title">Ticket Gelistet</div>
+            <div class="fx-ra-reel">
+              ${badgeHtml}
+              <span>${escapeHtml(enrichedTicket.profile)}</span>
+            </div>
+            <div class="fx-number-green tabular-nums">${sign}${formatMoney(displayAmount, 'EUR')}</div>
+            <div class="fx-sub-label">Erwartete Marge im Inventar</div>
+          </div>
+        `;
+        spawnGoldenSparks(card);
+        fxStageEl.appendChild(card);
+        scheduleStageDismiss(card, 3100);
+        return;
+      }
+
+      // 3. Verkauft / Delivered / Transfer offen -> Grüne Zahl + passende Casino-Effekte
+      if (status === 'Verkauft' || status === 'Delivered' || status === 'Transfer offen') {
+        if (status === 'Verkauft') {
+          playJackpotSound();
+          launchWhiteTearSplash();
+          triggerLogoGlow();
+        } else if (status === 'Delivered') {
+          playJackpotSound();
+          launchConfetti();
+          triggerLogoGlow();
+        }
+
+        const displayAmount = enrichedTicket.profitEur >= 0 ? enrichedTicket.profitEur : enrichedTicket.sellEur;
+        const sign = displayAmount >= 0 ? '+' : '';
+        const heading = status === 'Delivered'
+          ? 'Ticket Delivered'
+          : status === 'Verkauft'
+            ? 'Ticket Verkauft!'
+            : 'Transfer offen';
+
+        const card = document.createElement('div');
+        card.className = 'fx-card fx-positive-card';
+        card.innerHTML = `
+          <div class="fx-ra-content">
+            <div class="fx-ra-reel">
+              ${badgeHtml}
+              <span>${heading}</span>
+            </div>
+            <div class="fx-number-green tabular-nums">${sign}${formatMoney(displayAmount, 'EUR')}</div>
+            <div class="fx-sub-label">${escapeHtml(enrichedTicket.profile)}</div>
+          </div>
+        `;
+        fxStageEl.appendChild(card);
+        scheduleStageDismiss(card, 2500);
+      }
+    }
+
+    // =========================================================================
+    // 6. UI RENDERING & HELPER
+    // =========================================================================
+    function showToast(message) {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      el.className = 'rounded-xl border border-al-border bg-al-elev px-4 py-2.5 text-xs font-semibold text-white shadow-xl shadow-black/40 transition-all duration-300 translate-y-2 opacity-0';
+      el.innerHTML = `<span class="mr-1.5 text-al-orange">●</span>${escapeHtml(message)}`;
+      container.appendChild(el);
+      requestAnimationFrame(() => el.classList.remove('translate-y-2', 'opacity-0'));
+      setTimeout(() => {
+        el.classList.add('translate-y-2', 'opacity-0');
+        setTimeout(() => el.remove(), 300);
+      }, 2500);
+    }
+
+    function getStatusClasses(status) {
+      switch (status) {
+        case 'Delivered': return 'border-emerald-500/35 bg-emerald-500/10 text-al-ok';
+        case 'Transfer offen': return 'border-sky-500/35 bg-sky-500/10 text-al-sky';
+        case 'Gelistet': return 'border-orange-500/35 bg-orange-500/10 text-al-orangeSoft';
+        case 'Verkauft': return 'border-amber-500/35 bg-amber-500/10 text-al-amber';
+        case 'Collected/Ban': return 'border-red-500/35 bg-red-500/10 text-al-neg';
+        default: return 'border-slate-500/35 bg-slate-500/10 text-slate-300';
+      }
+    }
+
+    function getScopedTickets() {
+      return tickets.filter((t) => {
+        const matchUser = activeUserFilter === 'Alle' || t.user === activeUserFilter;
+        const matchProfile = activeProfileFilter === 'Alle' || t.profile === activeProfileFilter;
+        return matchUser && matchProfile;
+      });
+    }
+
+    function updateSoundButtonUi() {
+      const btn = document.getElementById('sound-toggle-btn');
+      document.getElementById('sound-icon').textContent = soundEnabled ? '🔊' : '🔇';
+      document.getElementById('sound-label').textContent = soundEnabled ? 'Sound AN' : 'Aus';
+      btn.className = `flex items-center gap-1.5 px-2.5 py-2 text-xs font-semibold transition hover:bg-slate-800 ${soundEnabled ? 'text-al-ok' : 'text-slate-400'}`;
+    }
+
+    function renderHeaderFx() {
+      document.getElementById('header-fx-label').textContent = `1 € = £${fxSettings.rate.toFixed(4)}`;
+      document.getElementById('header-buffer-label').textContent = `+${fxSettings.buffer.toFixed(1)}%`;
+    }
+
+    function updateLiveProfilePreview() {
+      const val = document.getElementById('f-profile').value || '';
+      const previewEl = document.getElementById('live-club-badge-preview');
+      const hintEl = document.getElementById('detected-club-hint');
+      previewEl.innerHTML = renderClubBadgeHtml(val, 'h-7 w-7 text-[9px]');
+      const club = resolveClubFromText(val);
+      if (val.trim()) {
+        hintEl.textContent = club.found ? `Wappen: ${club.name}` : `Kürzel: ${club.code}`;
+        hintEl.className = club.found ? 'text-[11px] font-semibold text-al-ok' : 'text-[11px] font-medium text-al-orangeSoft';
+      } else {
+        hintEl.textContent = 'Auto-Wappen aktiv';
+        hintEl.className = 'text-[11px] font-medium text-slate-500';
+      }
+    }
+
+    function renderProfileSelects() {
+      const headerSel = document.getElementById('active-profile-select');
+      const formSel = document.getElementById('f-profile');
+      const prevFormVal = formSel.value;
+
+      headerSel.innerHTML = `<option value="Alle" class="bg-al-panel text-white">Alle Spiele</option>` +
+        profiles.map((p) => `<option value="${escapeHtml(p)}" class="bg-al-panel text-white">${escapeHtml(p)}</option>`).join('');
+      headerSel.value = profiles.includes(activeProfileFilter) ? activeProfileFilter : 'Alle';
+      activeProfileFilter = headerSel.value;
+
+      formSel.innerHTML = profiles.map((p) => `<option value="${escapeHtml(p)}" class="bg-al-panel text-white">${escapeHtml(p)}</option>`).join('');
+      if (profiles.includes(prevFormVal)) formSel.value = prevFormVal;
+      else if (activeProfileFilter !== 'Alle' && profiles.includes(activeProfileFilter)) formSel.value = activeProfileFilter;
+
+      updateLiveProfilePreview();
+    }
+
+    function renderUserSelects() {
+      const headerSel = document.getElementById('active-user-select');
+      const formSel = document.getElementById('f-user');
+      const prevFormVal = formSel.value;
+
+      headerSel.innerHTML = `<option value="Alle" class="bg-al-panel text-white">Alle User</option>` +
+        users.map((u) => `<option value="${escapeHtml(u)}" class="bg-al-panel text-white">${escapeHtml(u)}</option>`).join('');
+      headerSel.value = users.includes(activeUserFilter) ? activeUserFilter : 'Alle';
+      activeUserFilter = headerSel.value;
+
+      formSel.innerHTML = users.map((u) => `<option value="${escapeHtml(u)}" class="bg-al-panel text-white">${escapeHtml(u)}</option>`).join('');
+      if (users.includes(prevFormVal)) formSel.value = prevFormVal;
+      else if (activeUserFilter !== 'Alle' && users.includes(activeUserFilter)) formSel.value = activeUserFilter;
+    }
+
+    function renderKpis() {
+      const scoped = getScopedTickets().map(enrichTicket);
+      let totalBuy = 0;
+      let totalSell = 0;
+      let totalProfit = 0;
+      let deliveredCount = 0;
+      let unpaidCount = 0;
+
+      scoped.forEach((t) => {
+        totalBuy += t.buyBufferedEur;
+        totalSell += t.effectiveSellEur;
+        totalProfit += t.profitEur;
+        if (t.delivered || t.status === 'Delivered') deliveredCount++;
+        if (t.payment !== 'Bezahlt' && !t.isBanned) unpaidCount++;
+      });
+
+      const marginPct = totalSell > 0 ? (totalProfit / totalSell) * 100 : 0;
+
+      const cards = [
+        { label: 'Tickets', value: String(scoped.length), sub: `${deliveredCount} Delivered`, accent: 'text-white' },
+        { label: 'Einkauf (EK)', value: formatMoney(totalBuy, 'EUR'), sub: `inkl. ${fxSettings.buffer.toFixed(1)}% FX-Puffer`, accent: 'text-slate-100' },
+        { label: 'Verkauf aktiv (VK)', value: formatMoney(totalSell, 'EUR'), sub: 'ohne Collected/Ban', accent: 'text-slate-100' },
+        { label: 'Gesamt-Marge', value: (totalProfit >= 0 ? '+' : '') + formatMoney(totalProfit, 'EUR'), sub: `Ø Marge: ${marginPct.toFixed(1)}%`, accent: totalProfit >= 0 ? 'text-al-ok' : 'text-al-neg' },
+        { label: 'Payment Offen', value: String(unpaidCount), sub: unpaidCount === 0 ? 'Alles ausgezahlt' : 'Auszahlung ausstehend', accent: unpaidCount === 0 ? 'text-al-ok' : 'text-al-amber' }
+      ];
+
+      document.getElementById('kpi-grid').innerHTML = cards.map((c) => `
+        <div class="rounded-2xl border border-al-border bg-al-panel p-4 shadow-sm">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">${escapeHtml(c.label)}</p>
+          <p class="mt-1.5 text-xl font-extrabold tabular-nums sm:text-2xl ${c.accent}">${escapeHtml(c.value)}</p>
+          <p class="mt-1 text-[11px] text-slate-500">${escapeHtml(c.sub)}</p>
+        </div>
+      `).join('');
+    }
+
+    function renderFilterPills() {
+      const scoped = getScopedTickets();
+      const counts = { Alle: scoped.length };
+      STATUSES.forEach((s) => { counts[s] = scoped.filter((t) => t.status === s).length; });
+
+      const wrap = document.getElementById('status-filter-pills');
+      wrap.innerHTML = ['Alle', ...STATUSES].map((st) => {
+        const active = activeStatusFilter === st;
+        const cls = active
+          ? 'border-al-orange bg-orange-500/15 text-al-orangeSoft'
+          : 'border-al-border bg-al-elev text-slate-300 hover:border-slate-500 hover:text-white';
+        return `
+          <button type="button" data-filter-status="${escapeHtml(st)}" class="flex items-center gap-1.5 rounded-xl border px-2.5 py-1 text-xs font-semibold transition ${cls}">
+            <span>${escapeHtml(st)}</span>
+            <span class="rounded-md bg-black/30 px-1.5 py-0.5 text-[10px] tabular-nums">${counts[st] || 0}</span>
+          </button>
+        `;
+      }).join('');
+
+      wrap.querySelectorAll('[data-filter-status]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeStatusFilter = btn.getAttribute('data-filter-status');
+          renderFilterPills();
+          renderTable();
+        });
+      });
+    }
+
+    function renderTable() {
+      const query = document.getElementById('search-input').value.trim().toLowerCase();
+      const sortBy = document.getElementById('sort-select').value;
+
+      let list = getScopedTickets()
+        .filter((t) => {
+          if (activeStatusFilter !== 'Alle' && t.status !== activeStatusFilter) return false;
+          if (!query) return true;
+          const hay = `${t.profile} ${t.club} ${t.section} ${t.user} ${t.note} ${t.status}`.toLowerCase();
+          return hay.includes(query);
+        })
+        .map(enrichTicket);
+
+      list.sort((a, b) => {
+        if (sortBy === 'profit-desc') return b.profitEur - a.profitEur;
+        if (sortBy === 'profit-asc') return a.profitEur - b.profitEur;
+        if (sortBy === 'date-asc') return (a.date || '9999').localeCompare(b.date || '9999');
+        return (b.createdAt || 0) - (a.createdAt || 0);
+      });
+
+      document.getElementById('visible-count-badge').textContent = String(list.length);
+      const tbody = document.getElementById('inventory-tbody');
+      const emptyEl = document.getElementById('empty-state');
+
+      if (!list.length) {
+        tbody.innerHTML = '';
+        emptyEl.classList.remove('hidden');
+        return;
+      }
+      emptyEl.classList.add('hidden');
+
+      tbody.innerHTML = list.map((t) => {
+        const isEditing = editingId === t.id;
+        const isDeliv = Boolean(t.delivered) || t.status === 'Delivered';
+        const isPaid = t.payment === 'Bezahlt';
+        const profitCls = t.profitEur >= 0 ? 'text-al-ok' : 'text-al-neg';
+        const rowBg = isEditing ? 'bg-sky-500/10' : 'hover:bg-al-elev/60';
+        const stickyBg = isEditing ? 'bg-[#132234]' : 'bg-al-panel group-hover:bg-[#151c29]';
+
+        const sellHtml = t.isBanned
+          ? `<p class="font-semibold text-al-neg"><s>${formatMoney(t.sellAmount, t.sellCurrency)}</s></p><p class="text-[10px] text-red-400/80">Ausfall / Ban</p>`
+          : `<p class="font-semibold text-slate-200">${formatMoney(t.sellAmount, t.sellCurrency)}</p><p class="text-[10px] text-slate-500">${formatMoney(t.sellEur, 'EUR')}</p>`;
+
+        const marginHtml = t.isBanned
+          ? `<span class="font-extrabold text-al-neg">${formatMoney(t.profitEur, 'EUR')}</span><p class="text-[10px] text-red-400/80">Verlust</p>`
+          : `<span class="font-extrabold ${profitCls}">${t.profitEur >= 0 ? '+' : ''}${formatMoney(t.profitEur, 'EUR')}</span><p class="text-[10px] text-slate-500">${t.marginPct.toFixed(1)}%</p>`;
+
+        return `
+          <tr data-row-id="${escapeHtml(t.id)}" class="group transition ${rowBg}">
+            <td class="py-2.5 pr-2">
+              <div class="flex items-center gap-2">
+                ${renderClubBadgeHtml(t.profile, 'h-7 w-7 text-[9px]', t.clubLogo)}
+                <div class="min-w-0">
+                  <button type="button" data-edit-id="${escapeHtml(t.id)}" class="block max-w-[190px] truncate text-left font-bold text-white hover:text-al-orangeSoft" title="Klicken zum Bearbeiten">
+                    ${escapeHtml(t.profile)}
+                  </button>
+                  <div class="mt-0.5 flex flex-wrap items-center gap-1 text-[10px] text-slate-400">
+                    <span class="rounded bg-al-elev px-1.5 py-0.5 text-slate-300">👤 ${escapeHtml(t.user || '')}</span>
+                  </div>
+                  ${t.note ? `<p class="mt-0.5 max-w-[190px] truncate text-[10px] text-slate-500" title="${escapeHtml(t.note)}">${escapeHtml(t.note)}</p>` : ''}
+                </div>
+              </div>
+            </td>
+            <td class="py-2.5 pr-2 whitespace-nowrap">
+              <p class="font-medium text-slate-200">${escapeHtml(t.section || '—')}</p>
+              <p class="text-[10px] text-slate-500 tabular-nums">${formatDateShort(t.date)} · £${t.fxRate.toFixed(4)}</p>
+            </td>
+            <td class="py-2.5 pr-2 text-right whitespace-nowrap tabular-nums">
+              <p class="font-semibold text-slate-200">${formatMoney(t.buyAmount, t.buyCurrency)}</p>
+              <p class="text-[10px] text-slate-500">${formatMoney(t.buyBufferedEur, 'EUR')}</p>
+            </td>
+            <td class="py-2.5 pr-2 text-right whitespace-nowrap tabular-nums">
+              ${sellHtml}
+            </td>
+            <td class="py-2.5 pr-2 text-right whitespace-nowrap tabular-nums">
+              ${marginHtml}
+            </td>
+            <td class="py-2.5 pr-2">
+              <select data-status-id="${escapeHtml(t.id)}" class="rounded-lg border px-2 py-1 text-[11px] font-semibold focus:outline-none cursor-pointer ${getStatusClasses(t.status)}">
+                ${STATUSES.map((st) => `<option value="${escapeHtml(st)}" class="bg-al-panel text-white" ${t.status === st ? 'selected' : ''}>${escapeHtml(st)}</option>`).join('')}
+              </select>
+            </td>
+            <td class="py-2.5 pr-1.5 text-center">
+              <button type="button" data-toggle-delivered="${escapeHtml(t.id)}" class="rounded-lg border px-2 py-1 text-[11px] font-bold transition ${isDeliv ? 'border-emerald-500/40 bg-emerald-500/15 text-al-ok' : 'border-al-border bg-al-input text-slate-400 hover:border-slate-500 hover:text-white'}" title="Delivered umschalten">
+                ${isDeliv ? '✓ Ja' : 'Offen'}
+              </button>
+            </td>
+            <td class="py-2.5 pr-1.5 text-center">
+              <button type="button" data-toggle-payment="${escapeHtml(t.id)}" class="rounded-lg border px-2 py-1 text-[11px] font-bold transition ${isPaid ? 'border-emerald-500/40 bg-emerald-500/15 text-al-ok' : 'border-amber-500/35 bg-amber-500/10 text-al-amber hover:border-amber-400'}" title="Payment umschalten">
+                ${isPaid ? '💸 Bez.' : 'Offen'}
+              </button>
+            </td>
+            <td class="sticky right-0 py-2.5 pl-2 text-right whitespace-nowrap shadow-[-8px_0_12px_-6px_rgba(0,0,0,0.55)] ${stickyBg}">
+              <div class="inline-flex items-center gap-1">
+                <button type="button" data-edit-id="${escapeHtml(t.id)}" class="rounded-lg border border-al-border bg-al-elev px-2 py-1 text-[11px] font-semibold text-slate-200 transition hover:border-al-orange hover:text-white">
+                  Edit
+                </button>
+                <button type="button" data-del-id="${escapeHtml(t.id)}" class="rounded-lg border border-al-border bg-al-elev px-2 py-1 text-[11px] font-semibold text-slate-400 transition hover:border-red-500/50 hover:text-al-neg" title="Löschen">
+                  ✕
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function updateCalcOutput() {
+      const buy = parseFloat(document.getElementById('calc-buy').value) || 0;
+      const buyCur = document.getElementById('calc-buy-cur').value;
+      const sell = parseFloat(document.getElementById('calc-sell').value) || 0;
+      const sellCur = document.getElementById('calc-sell-cur').value;
+      const rate = parseFloat(document.getElementById('calc-rate').value) || fxSettings.rate;
+      const buf = parseFloat(document.getElementById('calc-buffer').value) || 0;
+
+      const buyCalc = calcEur(buy, buyCur, rate, buf);
+      const sellCalc = calcEur(sell, sellCur, rate, 0);
+      const buyGbp = calcGbp(buy, buyCur, rate);
+      const sellGbp = calcGbp(sell, sellCur, rate);
+      const profit = sellCalc.baseEur - buyCalc.bufferedEur;
+      const margin = sellCalc.baseEur > 0 ? (profit / sellCalc.baseEur) * 100 : 0;
+
+      document.getElementById('calc-out-buy').textContent = formatMoney(buyCalc.bufferedEur, 'EUR');
+      document.getElementById('calc-out-buy-sub').textContent = `Basis: ${formatMoney(buyCalc.baseEur, 'EUR')} / ${formatMoney(buyGbp, 'GBP')}`;
+      document.getElementById('calc-out-sell').textContent = formatMoney(sellCalc.baseEur, 'EUR');
+      document.getElementById('calc-out-sell-sub').textContent = `≈ ${formatMoney(sellGbp, 'GBP')}`;
+
+      const profEl = document.getElementById('calc-out-profit');
+      const margEl = document.getElementById('calc-out-margin');
+      profEl.textContent = (profit >= 0 ? '+' : '') + formatMoney(profit, 'EUR');
+      margEl.textContent = `${margin.toFixed(1)}%`;
+      const cls = profit >= 0 ? 'mt-0.5 text-base font-bold tabular-nums text-al-ok' : 'mt-0.5 text-base font-bold tabular-nums text-al-neg';
+      profEl.className = cls;
+      margEl.className = cls;
+    }
+
+    function refreshAll() {
+      renderHeaderFx();
+      updateSoundButtonUi();
+      renderProfileSelects();
+      renderUserSelects();
+      renderKpis();
+      renderFilterPills();
+      renderTable();
+      updateCalcOutput();
+    }
+
+    // =========================================================================
+    // 7. EZB KURS LADEN (Kalkulator & Ticket-Datum)
+    // =========================================================================
+    async function loadCalculatorRate(dateStr, forceRefresh = false) {
+      const sourceEl = document.getElementById('calc-rate-source');
+      sourceEl.textContent = 'Lade EZB-Kurs...';
+      const res = await fetchDailyEurToGbp(dateStr, fxSettings.rate, forceRefresh);
+      document.getElementById('calc-rate').value = res.rate.toFixed(4);
+      sourceEl.textContent = res.source;
+
+      if (!dateStr || dateStr === todayIso) {
+        fxSettings.rate = res.rate;
+        fxSettings.date = res.date;
+        saveJson(FX_SETTINGS_KEY, fxSettings);
+      }
+
+      if (document.getElementById('f-date').value === (dateStr || todayIso)) {
+        activeTicketFxRate = res.rate;
+        document.getElementById('ticket-fx-hint').textContent = `EZB-Tageskurs (${formatDateShort(res.date)}): 1 € = £${res.rate.toFixed(4)}`;
+      }
+      refreshAll();
+    }
+
+    async function loadTicketDateRate(dateStr) {
+      const hintEl = document.getElementById('ticket-fx-hint');
+      hintEl.textContent = 'Lade Tageskurs...';
+      const res = await fetchDailyEurToGbp(dateStr, fxSettings.rate);
+      activeTicketFxRate = res.rate;
+      hintEl.textContent = `EZB-Tageskurs (${formatDateShort(res.date)}): 1 € = £${res.rate.toFixed(4)}`;
+    }
+
+    // =========================================================================
+    // 8. FORMULAR EDIT / RESET
+    // =========================================================================
+    function startEdit(ticket) {
+      editingId = ticket.id;
+      if (ticket.profile && !profiles.includes(ticket.profile)) {
+        profiles.push(ticket.profile);
+        persistMeta();
+        renderProfileSelects();
+      }
+      if (ticket.user && !users.includes(ticket.user)) {
+        users.push(ticket.user);
+        persistMeta();
+        renderUserSelects();
+      }
+
+      document.getElementById('f-profile').value = ticket.profile || profiles[0];
+      document.getElementById('f-user').value = ticket.user || users[0];
+      document.getElementById('f-section').value = ticket.section || '';
+      document.getElementById('f-date').value = ticket.date || todayIso;
+      document.getElementById('f-buy').value = ticket.buyAmount ?? '';
+      document.getElementById('f-buy-cur').value = ticket.buyCurrency || 'GBP';
+      document.getElementById('f-sell').value = ticket.sellAmount ?? '';
+      document.getElementById('f-sell-cur').value = ticket.sellCurrency || 'EUR';
+      document.getElementById('f-status').value = ticket.status || 'Gelistet';
+      document.getElementById('f-delivered').checked = Boolean(ticket.delivered) || ticket.status === 'Delivered';
+      document.getElementById('f-payment').checked = ticket.payment === 'Bezahlt';
+      document.getElementById('f-note').value = ticket.note || '';
+
+      activeTicketFxRate = ticket.fxRate || fxSettings.rate;
+      document.getElementById('ticket-fx-hint').textContent = `Gespeicherter Kurs (${formatDateShort(ticket.date)}): 1 € = £${activeTicketFxRate.toFixed(4)}`;
+
+      document.getElementById('form-title').textContent = 'Ticket bearbeiten';
+      document.getElementById('edit-badge').classList.remove('hidden');
+      document.getElementById('submit-ticket-btn').textContent = 'Änderungen speichern';
+      document.getElementById('cancel-edit-btn').classList.remove('hidden');
+
+      updateLiveProfilePreview();
+      renderTable();
+      document.getElementById('form-card').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function resetForm() {
+      editingId = null;
+      document.getElementById('ticket-form').reset();
+      document.getElementById('f-date').value = todayIso;
+      document.getElementById('f-buy-cur').value = 'GBP';
+      document.getElementById('f-sell-cur').value = 'EUR';
+      document.getElementById('f-status').value = 'Gelistet';
+      document.getElementById('f-delivered').checked = false;
+      document.getElementById('f-payment').checked = false;
+      if (activeProfileFilter !== 'Alle' && profiles.includes(activeProfileFilter)) {
+        document.getElementById('f-profile').value = activeProfileFilter;
+      }
+      if (activeUserFilter !== 'Alle' && users.includes(activeUserFilter)) {
+        document.getElementById('f-user').value = activeUserFilter;
+      }
+      document.getElementById('form-title').textContent = 'Neues Ticket anlegen';
+      document.getElementById('edit-badge').classList.add('hidden');
+      document.getElementById('submit-ticket-btn').textContent = 'Ticket listen';
+      document.getElementById('cancel-edit-btn').classList.add('hidden');
+      loadTicketDateRate(todayIso);
+      updateLiveProfilePreview();
+      renderTable();
+    }
+
+    // =========================================================================
+    // 9. MODALS: SPIEL-PROFILE & USER-PROFILE (ohne alert/confirm/prompt)
+    // =========================================================================
+    const profileModal = document.getElementById('profile-modal');
+    function openProfileModal() {
+      renderProfileManageList();
+      profileModal.classList.remove('hidden');
+      profileModal.classList.add('flex');
+      document.getElementById('new-profile-input').focus();
+    }
+    function closeProfileModal() {
+      profileModal.classList.add('hidden');
+      profileModal.classList.remove('flex');
+    }
+    function renderProfileManageList() {
+      const wrap = document.getElementById('profile-manage-list');
+      wrap.innerHTML = profiles.map((name, idx) => `
+        <div class="flex items-center gap-2 rounded-xl border border-al-border bg-al-elev px-2.5 py-2">
+          ${renderClubBadgeHtml(name, 'h-6 w-6 text-[8px]')}
+          <input type="text" value="${escapeHtml(name)}" data-profile-input="${idx}" class="w-full rounded-lg border border-transparent bg-transparent px-2 py-1 text-xs font-semibold text-white focus:border-al-orange focus:bg-al-input focus:outline-none" />
+          <button type="button" data-save-profile="${idx}" class="shrink-0 rounded-lg border border-al-border bg-al-input px-2 py-1 text-[11px] font-semibold text-al-ok hover:border-emerald-400">Save</button>
+          <button type="button" data-del-profile="${idx}" class="shrink-0 rounded-lg border border-al-border bg-al-input px-2 py-1 text-[11px] font-semibold text-slate-400 hover:border-red-500/50 hover:text-al-neg">✕</button>
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('open-profile-modal-btn').addEventListener('click', openProfileModal);
+    document.getElementById('inline-manage-profiles-btn').addEventListener('click', openProfileModal);
+    document.getElementById('profile-modal-close-btn').addEventListener('click', closeProfileModal);
+    document.getElementById('profile-modal-done-btn').addEventListener('click', closeProfileModal);
+    profileModal.addEventListener('click', (e) => { if (e.target === profileModal) closeProfileModal(); });
+
+    document.getElementById('add-profile-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = document.getElementById('new-profile-input');
+      const name = input.value.trim();
+      if (!name) return;
+      if (profiles.includes(name)) {
+        showToast('Dieses Spiel-Profil existiert bereits');
+        return;
+      }
+      profiles.push(name);
+      persistMeta();
+      input.value = '';
+      renderProfileManageList();
+      refreshAll();
+      showToast(`Spiel-Profil "${name}" hinzugefügt`);
+    });
+
+    document.getElementById('profile-manage-list').addEventListener('click', (e) => {
+      const saveBtn = e.target.closest('[data-save-profile]');
+      if (saveBtn) {
+        const idx = Number(saveBtn.getAttribute('data-save-profile'));
+        const oldName = profiles[idx];
+        const input = document.querySelector(`[data-profile-input="${idx}"]`);
+        const newName = input ? input.value.trim() : '';
+        if (!newName || newName === oldName) return;
+        if (profiles.includes(newName)) {
+          showToast('Name existiert bereits');
+          return;
+        }
+        profiles[idx] = newName;
+        const clubInfo = resolveClubFromText(newName);
+        tickets = tickets.map((t) => {
+          if (t.profile !== oldName) return t;
+          const updated = { ...t, profile: newName, club: clubInfo.name, clubLogo: clubInfo.logo || '' };
+          persistTicket(updated);
+          return updated;
+        });
+        if (activeProfileFilter === oldName) activeProfileFilter = newName;
+        persistMeta();
+        renderProfileManageList();
+        refreshAll();
+        showToast(`Umbenannt in "${newName}"`);
+        return;
+      }
+      const delBtn = e.target.closest('[data-del-profile]');
+      if (delBtn) {
+        if (profiles.length <= 1) {
+          showToast('Mindestens 1 Spiel-Profil muss bleiben');
+          return;
+        }
+        const idx = Number(delBtn.getAttribute('data-del-profile'));
+        const removed = profiles[idx];
+        profiles.splice(idx, 1);
+        if (activeProfileFilter === removed) activeProfileFilter = 'Alle';
+        const fallbackProf = profiles[0];
+        const clubInfo = resolveClubFromText(fallbackProf);
+        tickets = tickets.map((t) => {
+          if (t.profile !== removed) return t;
+          const updated = { ...t, profile: fallbackProf, club: clubInfo.name, clubLogo: clubInfo.logo || '' };
+          persistTicket(updated);
+          return updated;
+        });
+        persistMeta();
+        renderProfileManageList();
+        refreshAll();
+        showToast(`Profil "${removed}" gelöscht`);
+      }
+    });
+
+    const userModal = document.getElementById('user-modal');
+    function openUserModal() {
+      renderUserManageList();
+      userModal.classList.remove('hidden');
+      userModal.classList.add('flex');
+      document.getElementById('new-user-input').focus();
+    }
+    function closeUserModal() {
+      userModal.classList.add('hidden');
+      userModal.classList.remove('flex');
+    }
+    function renderUserManageList() {
+      const wrap = document.getElementById('user-manage-list');
+      wrap.innerHTML = users.map((name, idx) => `
+        <div class="flex items-center gap-2 rounded-xl border border-al-border bg-al-elev px-2.5 py-2">
+          <input type="text" value="${escapeHtml(name)}" data-user-input="${idx}" class="w-full rounded-lg border border-transparent bg-transparent px-2 py-1 text-xs font-semibold text-white focus:border-al-orange focus:bg-al-input focus:outline-none" />
+          <button type="button" data-save-user="${idx}" class="shrink-0 rounded-lg border border-al-border bg-al-input px-2 py-1 text-[11px] font-semibold text-al-ok hover:border-emerald-400">Save</button>
+          <button type="button" data-del-user="${idx}" class="shrink-0 rounded-lg border border-al-border bg-al-input px-2 py-1 text-[11px] font-semibold text-slate-400 hover:border-red-500/50 hover:text-al-neg">✕</button>
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('open-user-modal-btn').addEventListener('click', openUserModal);
+    document.getElementById('inline-manage-users-btn').addEventListener('click', openUserModal);
+    document.getElementById('user-modal-close-btn').addEventListener('click', closeUserModal);
+    document.getElementById('user-modal-done-btn').addEventListener('click', closeUserModal);
+    userModal.addEventListener('click', (e) => { if (e.target === userModal) closeUserModal(); });
+
+    document.getElementById('add-user-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = document.getElementById('new-user-input');
+      const name = input.value.trim();
+      if (!name) return;
+      if (users.includes(name)) {
+        showToast('Dieses User-Profil existiert bereits');
+        return;
+      }
+      users.push(name);
+      persistMeta();
+      input.value = '';
+      renderUserManageList();
+      refreshAll();
+      showToast(`User "${name}" hinzugefügt`);
+    });
+
+    document.getElementById('user-manage-list').addEventListener('click', (e) => {
+      const saveBtn = e.target.closest('[data-save-user]');
+      if (saveBtn) {
+        const idx = Number(saveBtn.getAttribute('data-save-user'));
+        const oldName = users[idx];
+        const input = document.querySelector(`[data-user-input="${idx}"]`);
+        const newName = input ? input.value.trim() : '';
+        if (!newName || newName === oldName) return;
+        if (users.includes(newName)) {
+          showToast('User-Name existiert bereits');
+          return;
+        }
+        users[idx] = newName;
+        tickets = tickets.map((t) => {
+          if (t.user !== oldName) return t;
+          const updated = { ...t, user: newName };
+          persistTicket(updated);
+          return updated;
+        });
+        if (activeUserFilter === oldName) activeUserFilter = newName;
+        persistMeta();
+        renderUserManageList();
+        refreshAll();
+        showToast(`User umbenannt in "${newName}"`);
+        return;
+      }
+      const delBtn = e.target.closest('[data-del-user]');
+      if (delBtn) {
+        if (users.length <= 1) {
+          showToast('Mindestens 1 User-Profil muss bleiben');
+          return;
+        }
+        const idx = Number(delBtn.getAttribute('data-del-user'));
+        const removed = users[idx];
+        users.splice(idx, 1);
+        if (activeUserFilter === removed) activeUserFilter = 'Alle';
+        tickets = tickets.map((t) => {
+          if (t.user !== removed) return t;
+          const updated = { ...t, user: users[0] };
+          persistTicket(updated);
+          return updated;
+        });
+        persistMeta();
+        renderUserManageList();
+        refreshAll();
+        showToast(`User "${removed}" gelöscht`);
+      }
+    });
+
+    // =========================================================================
+    // 10. EVENT-LISTENER (Header, Formular, Tabelle, Kalkulator, CSV)
+    // =========================================================================
+    document.getElementById('active-profile-select').addEventListener('change', (e) => {
+      activeProfileFilter = e.target.value;
+      if (activeProfileFilter !== 'Alle' && !editingId) {
+        document.getElementById('f-profile').value = activeProfileFilter;
+        updateLiveProfilePreview();
+      }
+      renderKpis();
+      renderFilterPills();
+      renderTable();
+    });
+
+    document.getElementById('active-user-select').addEventListener('change', (e) => {
+      activeUserFilter = e.target.value;
+      if (activeUserFilter !== 'Alle' && !editingId) {
+        document.getElementById('f-user').value = activeUserFilter;
+      }
+      renderKpis();
+      renderFilterPills();
+      renderTable();
+    });
+
+    document.getElementById('f-profile').addEventListener('change', updateLiveProfilePreview);
+    document.getElementById('f-date').addEventListener('change', (e) => loadTicketDateRate(e.target.value || todayIso));
+    document.getElementById('f-status').addEventListener('change', (e) => {
+      if (e.target.value === 'Delivered') document.getElementById('f-delivered').checked = true;
+    });
+
+    document.getElementById('sound-toggle-btn').addEventListener('click', () => {
+      soundEnabled = !soundEnabled;
+      try { localStorage.setItem(SOUND_KEY, String(soundEnabled)); } catch {}
+      updateSoundButtonUi();
+      showToast(soundEnabled ? 'Casino-Sounds aktiviert' : 'Sounds stummgeschaltet');
+    });
+
+    document.getElementById('test-sound-listed').addEventListener('click', () => {
+      triggerFullStatusEffect(enrichTicket({ profile: profiles[0] || 'Arsenal vs. Chelsea', buyAmount: 100, buyCurrency: 'GBP', sellAmount: 195, sellCurrency: 'EUR', status: 'Gelistet' }));
+    });
+    document.getElementById('test-sound-win').addEventListener('click', () => {
+      triggerFullStatusEffect(enrichTicket({ profile: profiles[0] || 'Arsenal vs. Chelsea', buyAmount: 100, buyCurrency: 'GBP', sellAmount: 220, sellCurrency: 'EUR', status: 'Delivered' }));
+    });
+    document.getElementById('test-sound-sell-splash').addEventListener('click', () => {
+      triggerFullStatusEffect(enrichTicket({ profile: profiles[0] || 'Arsenal vs. Chelsea', buyAmount: 100, buyCurrency: 'GBP', sellAmount: 210, sellCurrency: 'EUR', status: 'Verkauft' }));
+    });
+    document.getElementById('test-sound-sad').addEventListener('click', () => {
+      triggerFullStatusEffect(enrichTicket({ profile: profiles[0] || 'Arsenal vs. Chelsea', buyAmount: 120, buyCurrency: 'GBP', sellAmount: 0, sellCurrency: 'EUR', status: 'Collected/Ban' }));
+    });
+
+    document.getElementById('ticket-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const profileVal = document.getElementById('f-profile').value;
+      const clubInfo = resolveClubFromText(profileVal);
+      const statusVal = document.getElementById('f-status').value;
+      const deliveredVal = document.getElementById('f-delivered').checked || statusVal === 'Delivered';
+      const paymentVal = document.getElementById('f-payment').checked ? 'Bezahlt' : 'Offen';
+      const ticketDate = document.getElementById('f-date').value || todayIso;
+
+      const fxInfo = await fetchDailyEurToGbp(ticketDate, activeTicketFxRate);
+      const ticketRate = fxInfo.rate || activeTicketFxRate;
+
+      const payload = {
+        profile: profileVal,
+        club: clubInfo.name,
+        clubLogo: clubInfo.logo || '',
+        user: document.getElementById('f-user').value,
+        section: document.getElementById('f-section').value.trim(),
+        date: ticketDate,
+        buyAmount: parseFloat(document.getElementById('f-buy').value) || 0,
+        buyCurrency: document.getElementById('f-buy-cur').value,
+        sellAmount: parseFloat(document.getElementById('f-sell').value) || 0,
+        sellCurrency: document.getElementById('f-sell-cur').value,
+        fxRate: ticketRate,
+        status: statusVal,
+        delivered: deliveredVal,
+        payment: paymentVal,
+        note: document.getElementById('f-note').value.trim()
+      };
+
+      let savedTicket = null;
+      let shouldAnimate = true;
+
+      if (editingId) {
+        const prev = tickets.find((t) => t.id === editingId);
+        shouldAnimate = !prev || prev.status !== statusVal || statusVal === 'Collected/Ban';
+        tickets = tickets.map((t) => {
+          if (t.id !== editingId) return t;
+          savedTicket = { ...t, ...payload };
+          return savedTicket;
+        });
+        showToast('Ticket aktualisiert');
+      } else {
+        savedTicket = { id: `tkt-${Date.now()}`, createdAt: Date.now(), ...payload };
+        tickets.unshift(savedTicket);
+        showToast('Ticket gelistet');
+      }
+
+      if (savedTicket) await persistTicket(savedTicket);
+      resetForm();
+      refreshAll();
+
+      if (shouldAnimate && savedTicket) {
+        triggerFullStatusEffect(enrichTicket(savedTicket), savedTicket.id);
+      }
+    });
+
+    document.getElementById('cancel-edit-btn').addEventListener('click', resetForm);
+
+    document.getElementById('inventory-tbody').addEventListener('change', async (e) => {
+      const sel = e.target.closest('[data-status-id]');
+      if (!sel) return;
+      const id = sel.getAttribute('data-status-id');
+      const newStatus = sel.value;
+      let updated = null;
+      tickets = tickets.map((t) => {
+        if (t.id !== id) return t;
+        updated = {
+          ...t,
+          status: newStatus,
+          delivered: newStatus === 'Delivered' ? true : t.delivered
+        };
+        return updated;
+      });
+      if (updated) await persistTicket(updated);
+      refreshAll();
+      if (updated) triggerFullStatusEffect(enrichTicket(updated), id);
+      showToast(`Status auf "${newStatus}" aktualisiert`);
+    });
+
+    document.getElementById('inventory-tbody').addEventListener('click', async (e) => {
+      const delivBtn = e.target.closest('[data-toggle-delivered]');
+      if (delivBtn) {
+        const id = delivBtn.getAttribute('data-toggle-delivered');
+        let nowDelivered = false;
+        let updated = null;
+        tickets = tickets.map((t) => {
+          if (t.id !== id) return t;
+          nowDelivered = !(Boolean(t.delivered) || t.status === 'Delivered');
+          updated = { ...t, delivered: nowDelivered, status: nowDelivered ? 'Delivered' : t.status };
+          return updated;
+        });
+        if (updated) await persistTicket(updated);
+        refreshAll();
+        if (nowDelivered && updated) triggerFullStatusEffect(enrichTicket(updated), id);
+        showToast(nowDelivered ? 'Als Delivered markiert ✅' : 'Delivered zurückgesetzt');
+        return;
+      }
+
+      const payBtn = e.target.closest('[data-toggle-payment]');
+      if (payBtn) {
+        const id = payBtn.getAttribute('data-toggle-payment');
+        let nextPay = 'Offen';
+        let updated = null;
+        tickets = tickets.map((t) => {
+          if (t.id !== id) return t;
+          nextPay = t.payment === 'Bezahlt' ? 'Offen' : 'Bezahlt';
+          updated = { ...t, payment: nextPay };
+          return updated;
+        });
+        if (updated) await persistTicket(updated);
+        refreshAll();
+        showToast(`Payment: ${nextPay}`);
+        return;
+      }
+
+      const editBtn = e.target.closest('[data-edit-id]');
+      if (editBtn) {
+        const target = tickets.find((t) => t.id === editBtn.getAttribute('data-edit-id'));
+        if (target) startEdit(target);
+        return;
+      }
+
+      const delBtn = e.target.closest('[data-del-id]');
+      if (delBtn) {
+        const id = delBtn.getAttribute('data-del-id');
+        tickets = tickets.filter((t) => t.id !== id);
+        if (editingId === id) resetForm();
+        await persistDeleteTicket(id);
+        refreshAll();
+        showToast('Ticket gelöscht');
+      }
+    });
+
+    document.getElementById('search-input').addEventListener('input', renderTable);
+    document.getElementById('sort-select').addEventListener('change', renderTable);
+
+    // FX-Kalkulator Toggle & Events
+    const calcSection = document.getElementById('calc-section');
+    let calcOpen = false;
+    function toggleCalc(force) {
+      calcOpen = typeof force === 'boolean' ? force : !calcOpen;
+      if (calcOpen) {
+        calcSection.style.maxHeight = '520px';
+        calcSection.style.opacity = '1';
+        calcSection.style.marginTop = '1.5rem';
+      } else {
+        calcSection.style.maxHeight = '0px';
+        calcSection.style.opacity = '0';
+        calcSection.style.marginTop = '0px';
+      }
+    }
+    document.getElementById('toggle-calc-btn').addEventListener('click', () => toggleCalc());
+    document.getElementById('close-calc-btn').addEventListener('click', () => toggleCalc(false));
+
+    ['calc-buy', 'calc-buy-cur', 'calc-sell', 'calc-sell-cur', 'calc-rate', 'calc-buffer'].forEach((id) => {
+      const el = document.getElementById(id);
+      el.addEventListener('input', updateCalcOutput);
+      el.addEventListener('change', updateCalcOutput);
+    });
+    document.getElementById('calc-fx-date').addEventListener('change', (e) => {
+      loadCalculatorRate(e.target.value || todayIso);
+    });
+    document.getElementById('refresh-fx-btn').addEventListener('click', () => {
+      loadCalculatorRate(document.getElementById('calc-fx-date').value || todayIso, true);
+      showToast('EZB-Tageskurs aktualisiert');
+    });
+
+    // FX Modal
+    const fxModal = document.getElementById('fx-modal');
+    document.getElementById('open-fx-modal-btn').addEventListener('click', () => {
+      document.getElementById('modal-rate').value = fxSettings.rate;
+      document.getElementById('modal-buffer').value = fxSettings.buffer;
+      fxModal.classList.remove('hidden');
+      fxModal.classList.add('flex');
+    });
+    document.getElementById('modal-cancel-btn').addEventListener('click', () => {
+      fxModal.classList.add('hidden');
+      fxModal.classList.remove('flex');
+    });
+    fxModal.addEventListener('click', (e) => {
+      if (e.target === fxModal) {
+        fxModal.classList.add('hidden');
+        fxModal.classList.remove('flex');
+      }
+    });
+    document.getElementById('modal-save-btn').addEventListener('click', () => {
+      const r = parseFloat(document.getElementById('modal-rate').value);
+      const b = parseFloat(document.getElementById('modal-buffer').value);
+      if (!Number.isNaN(r) && r > 0) fxSettings.rate = r;
+      if (!Number.isNaN(b) && b >= 0) fxSettings.buffer = b;
+      document.getElementById('calc-rate').value = fxSettings.rate.toFixed(4);
+      document.getElementById('calc-buffer').value = fxSettings.buffer;
+      saveJson(FX_SETTINGS_KEY, fxSettings);
+      refreshAll();
+      fxModal.classList.add('hidden');
+      fxModal.classList.remove('flex');
+      showToast('Wechselkurs & Puffer gespeichert');
+    });
+
+    document.getElementById('new-ticket-btn').addEventListener('click', () => {
+      resetForm();
+      document.getElementById('form-card').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      document.getElementById('f-profile').focus();
+    });
+
+    // CSV Export (kompatibel mit Original csv.js + v2 Spalten)
+    function escapeCsvCell(val) {
+      const str = String(val ?? '');
+      return /[;"\n\r]/.test(str) ? `"${str.replace(/"/g, '""')}"` : str;
+    }
+
+    document.getElementById('export-csv-btn').addEventListener('click', () => {
+      const enriched = getScopedTickets().map(enrichTicket);
+      const headers = [
+        'Spiel-Profil', 'Verein', 'User', 'Block', 'Datum', 'Kurs (1 EUR = GBP)',
+        'Einkauf Original', 'Einkauf Währung', 'Einkauf inkl. Puffer (EUR)',
+        'Verkauf Original', 'Verkauf Währung', 'Verkauf aktiv (EUR)',
+        'Marge (EUR)', 'Marge (%)', 'Status', 'Delivered', 'Payment', 'Notiz'
+      ];
+      const lines = [headers.join(';')];
+      enriched.forEach((row) => {
+        lines.push([
+          row.profile, row.club, row.user, row.section, row.date, row.fxRate.toFixed(4),
+          row.buyAmount.toFixed(2), row.buyCurrency, row.buyBufferedEur.toFixed(2),
+          row.sellAmount.toFixed(2), row.sellCurrency, row.effectiveSellEur.toFixed(2),
+          row.profitEur.toFixed(2), row.marginPct.toFixed(1),
+          row.status, row.delivered ? 'Ja' : 'Nein', row.payment, row.note
+        ].map(escapeCsvCell).join(';'));
+      });
+      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `avocado-lagoon-v2-${todayIso}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('CSV exportiert');
+    });
+
+    // =========================================================================
+    // 11. START / INIT
+    // =========================================================================
+    document.getElementById('f-date').value = todayIso;
+    document.getElementById('f-date').max = todayIso;
+    document.getElementById('calc-fx-date').value = todayIso;
+    document.getElementById('calc-fx-date').max = todayIso;
+    document.getElementById('calc-rate').value = fxSettings.rate.toFixed(4);
+    document.getElementById('calc-buffer').value = fxSettings.buffer;
+
+    refreshAll();
+    loadCalculatorRate(todayIso);
+    initFirebaseSync();
+  </script>
 </body>
 </html>
